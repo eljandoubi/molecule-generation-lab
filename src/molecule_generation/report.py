@@ -10,6 +10,7 @@ import numpy as np
 
 from molecule_generation import experiment as ex
 from molecule_generation.generation import SAMPLE_CHUNK
+from molecule_generation.metrics import UNIQUE_K
 from molecule_generation.stats import bootstrap_mean_ci, bootstrap_ratio_ci, mean_std
 
 RESULTS = ex.ROOT / "results"
@@ -91,6 +92,13 @@ def _metric(results: dict, name: str, key: str, group: str = "metrics") -> list:
     return [results["e1"][name, s][group][key] for s in ex.SEEDS]
 
 
+def uniqueness_cell(metrics: list[dict]) -> str:
+    """Unique % over seeds and the mean number of valid samples behind it."""
+    text = cell([m["uniqueness"] for m in metrics], 2, 100)
+    used = float(np.mean([min(m["valid"], UNIQUE_K) for m in metrics]))
+    return text if text == "n/a" else f"{text} of {used:,.0f}"
+
+
 def table_data(results: dict) -> str:
     data = results["data"]
     counts, share = data["counts"], data["share_dropped_of_processed"]
@@ -158,7 +166,7 @@ def table_e1(results: dict) -> str:
             [
                 label(representation, family),
                 column("validity", 2, 100),
-                column("uniqueness", 2, 100),
+                uniqueness_cell([results["e1"][name, s]["metrics"] for s in ex.SEEDS]),
                 column("novelty", 2, 100),
                 column("valid_distinct_new", 2, 100),
                 column("internal_diversity", 3),
@@ -178,7 +186,13 @@ def table_e1(results: dict) -> str:
         "W1 QED",
         "New scaffolds %",
     ]
-    return table(headers, rows)
+    caption = (
+        "Unique % is the share of distinct molecules among the valid samples, and "
+        "'of N' their mean number over the three seeds: unique@"
+        f"{UNIQUE_K:,} of MOSES asks for {UNIQUE_K:,} valid samples, which no run "
+        "reaches, so the cells rest on different numbers of molecules."
+    )
+    return table(headers, rows) + "\n\n" + caption
 
 
 def _per_token(vector: np.ndarray, tokens: np.ndarray) -> float:
@@ -374,9 +388,19 @@ def table_temperature(results: dict) -> str:
             [label(representation, family), *cells, f"{sum(held)} of {len(held)} seeds"]
         )
     headers = ["Configuration"] + [f"tau {t:g}" for t in ex.TEMPERATURES]
+    counts = [
+        results["temperature"][ex.config_name(r, f), s]["rows"][str(tau)]["metrics"][
+            "valid"
+        ]
+        for r, f in ex.CONFIGS
+        for tau in ex.TEMPERATURES
+        for s in ex.SEEDS
+    ]
     caption = (
         "Each cell is valid % / unique % / novel % / W1 distance of logP to the "
-        "test set over the valid samples, the mean of 3 seeds."
+        "test set over the valid samples, the mean of 3 seeds. The last three "
+        f"numbers rest on the valid samples of a run, {min(counts):,} to "
+        f"{max(counts):,} of the {ex.SWEEP_SAMPLES:,} drawn."
     )
     return table([*headers, "Hypothesis holds in"], rows) + "\n\n" + caption
 

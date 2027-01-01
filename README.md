@@ -36,10 +36,12 @@ The unit forms of S2 and S3 are tests with the hand calculation written next to 
 
 | Configuration | Valid % | Unique % | Novel % | Valid, distinct, new % | IntDiv | W1 logP | W1 QED | New scaffolds % |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| SMILES autoregressive | 55.32 (0.18) | 99.98 (0.03) | 99.99 (0.01) | 55.30 (0.19) | 0.869 (0.002) | 0.131 (0.022) | 0.006 (0.003) | 84.5 (0.6) |
-| SMILES diffusion | 0.66 (0.21) | 67.86 (22.87) | 100.00 (0.00) | 0.42 (0.11) | 0.912 (0.010) | 1.548 (0.253) | 0.262 (0.048) | 87.6 (7.9) |
-| SELFIES autoregressive | 99.99 (0.01) | 99.87 (0.04) | 100.00 (0.00) | 99.86 (0.04) | 0.896 (0.001) | 0.437 (0.147) | 0.150 (0.011) | 95.7 (0.0) |
-| SELFIES diffusion | 99.89 (0.10) | 94.34 (0.32) | 100.00 (0.00) | 94.24 (0.41) | 0.923 (0.002) | 0.884 (0.143) | 0.340 (0.007) | 98.6 (0.1) |
+| SMILES autoregressive | 55.32 (0.18) | 99.98 (0.03) of 5,532 | 99.99 (0.01) | 55.30 (0.19) | 0.869 (0.002) | 0.131 (0.022) | 0.006 (0.003) | 84.5 (0.6) |
+| SMILES diffusion | 0.66 (0.21) | 67.86 (22.87) of 66 | 100.00 (0.00) | 0.42 (0.11) | 0.912 (0.010) | 1.548 (0.253) | 0.262 (0.048) | 87.6 (7.9) |
+| SELFIES autoregressive | 99.99 (0.01) | 99.87 (0.04) of 9,999 | 100.00 (0.00) | 99.86 (0.04) | 0.896 (0.001) | 0.437 (0.147) | 0.150 (0.011) | 95.7 (0.0) |
+| SELFIES diffusion | 99.89 (0.10) | 94.34 (0.32) of 9,989 | 100.00 (0.00) | 94.24 (0.41) | 0.923 (0.002) | 0.884 (0.143) | 0.340 (0.007) | 98.6 (0.1) |
+
+Unique % is the share of distinct molecules among the valid samples, and 'of N' their mean number over the three seeds: unique@10,000 of MOSES asks for 10,000 valid samples, which no run reaches, so the cells rest on different numbers of molecules.
 
 [table-e1-end]: # (end)
 
@@ -129,7 +131,7 @@ S1 does not hold in the form fixed in advance, and all 35 failures are empty str
 | SELFIES autoregressive | 100.00 / 99.97 / 100.00 / 0.31 | 100.00 / 99.98 / 99.98 / 0.15 | 99.98 / 99.97 / 100.00 / 0.44 | 99.98 / 99.80 / 100.00 / 0.83 | 0 of 3 seeds |
 | SELFIES diffusion | 100.00 / 98.40 / 100.00 / 0.82 | 100.00 / 97.75 / 100.00 / 0.44 | 99.92 / 96.98 / 100.00 / 0.91 | 99.85 / 95.86 / 100.00 / 1.45 | 0 of 3 seeds |
 
-Each cell is valid % / unique % / novel % / W1 distance of logP to the test set over the valid samples, the mean of 3 seeds.
+Each cell is valid % / unique % / novel % / W1 distance of logP to the test set over the valid samples, the mean of 3 seeds. The last three numbers rest on the valid samples of a run, 8 to 2,000 of the 2,000 drawn.
 
 [table-temperature-end]: # (end)
 

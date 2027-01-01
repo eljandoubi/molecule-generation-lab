@@ -14,6 +14,7 @@ from molecule_generation.report import (
     table_budget,
     table_paired,
     temperature_verdict,
+    uniqueness_cell,
     verdicts,
 )
 
@@ -24,6 +25,15 @@ def test_cell_gives_the_mean_and_the_sample_standard_deviation():
     assert cell([]) == "n/a"
     assert mean_text([0.5, 0.6, 0.7], 1, 100) == "60.0"
     assert mean_text([None, 1.0]) == "n/a"
+
+
+def test_the_unique_cell_names_the_molecules_it_was_computed_on():
+    # unique@K takes the first 10,000 valid samples, or all of them below that.
+    few = [{"uniqueness": 0.5, "valid": 40}] * 3
+    assert uniqueness_cell(few) == "50.00 (0.00) of 40"
+    many = [{"uniqueness": 0.9, "valid": 20_000}] * 3
+    assert uniqueness_cell(many) == "90.00 (0.00) of 10,000"
+    assert uniqueness_cell([{"uniqueness": None, "valid": 0}]) == "n/a"
 
 
 def test_table_has_a_header_a_separator_and_one_line_per_row():
