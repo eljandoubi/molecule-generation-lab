@@ -1,6 +1,6 @@
 # molecule-generation-lab
 
-At a budget that a laptop CPU can run, how do the molecular string representation (SMILES or SELFIES) and the model family (autoregressive Transformer or absorbing-state masked diffusion) change the quality of generated molecules, and do three published statements hold at this scale?
+At a budget that a laptop CPU can run, how do the molecular string representation (SMILES or SELFIES) and the model family (autoregressive Transformer or absorbing-state masked diffusion) change the quality of generated molecules? Do two published statements and one hypothesis hold at this scale?
 
 This is toy scale: 50,000 training molecules, Transformers of about half a million parameters, and minutes of CPU per model. The published results are at a very different scale, so only statements that do not depend on scale are compared.
 
@@ -302,7 +302,7 @@ Entries 1 to 5 were written while the twelve models were training. Before them, 
 3. During training the validation NLL of the first 500 validation molecules is recorded every 200 steps. It is a log; no choice depends on it.
 4. With three seeds, a percentile bootstrap of a mean of three paired differences gives the range of the three values (the chance that a resample repeats the smallest value three times is 1/27, above 2.5 percent). The paired table therefore prints the mean and that range, and the three values it comes from are the per-seed metrics of `results/e1/*.json`. The gap table, whose interval resamples test molecules instead, lists its per-seed gaps in a column.
 5. Two details the text above leaves open. The standard deviation over seeds divides by n - 1. Weight decay applies to weight matrices and embeddings but not to biases or normalization parameters.
-6. Added after the probes described above and the first E1 results had shown almost no valid sample from SMILES diffusion: the exploratory budget check of the results section, one seed and four times the steps. It was queued in one job with the temperature and E2 runs, before their numbers existed. It is not part of the protocol above, it cannot change a verdict, and it is reported apart.
+6. Added after the probes described above and the first E1 results had shown almost no valid sample from SMILES diffusion: the exploratory budget check of the results section, one seed and four times the steps. It was queued with the temperature and E2 runs, before their numbers existed. It is not part of the protocol above, it cannot change a verdict, and it is reported apart.
 7. Added after every number above had been read: the split of the diffusion bound between the real and the padded positions, in the S2 section. It is a decomposition of the bound already reported, from the same models, molecules, seeds and draws, so it changes no verdict; it was added because the comparison with the source gaps is only fair on the positions the autoregressive model also predicts.
 
 ## Limits
@@ -322,10 +322,10 @@ Entries 1 to 5 were written while the twelve models were training. Before them, 
 
 | Path | Content |
 | --- | --- |
-| `src/molecule_generation/` | Tokenizers, the subset draw, RDKit helpers, the Transformer, the autoregressive and diffusion objectives and samplers, the training loop, the metrics, the statistics, the random-string test, and the code that writes the tables below |
+| `src/molecule_generation/` | Tokenizers, the subset draw, RDKit helpers, the Transformer, the autoregressive and diffusion objectives and samplers, the training loop, the metrics, the statistics, the random-string test, and the code that writes the tables above |
 | `scripts/` | One script per step of the protocol, in the order of "Reproduce" |
-| `tests/` | Unit tests with the calculation written next to each assertion, and the test that the tables below are the rendering of `results/` |
-| `results/` | Every number of this page as json or npy: `runs/` (training), `e1/` (samples and likelihood), `temperature/`, `steps/`, `nll/` (per-molecule likelihoods of the test set), `budget/`, `figures/` |
+| `tests/` | Unit tests with the calculation written next to each assertion, and the test that the tables above are the rendering of `results/` |
+| `results/` | Every number of this page as json or npy: `runs/` (training), `e1/` (samples and likelihood), `temperature/`, `steps/`, `nll/` (per-molecule likelihoods of the test set), `padding/` (the bound split by position), `budget/`, `figures/` |
 | `.github/workflows/ci.yml` | ruff and pytest on Python 3.11 and 3.12; the tests need neither the network nor the data file |
 
 ## Reproduce

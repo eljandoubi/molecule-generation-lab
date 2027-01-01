@@ -651,7 +651,7 @@ def table_paired(results: dict) -> str:
 
 
 def verdicts(results: dict) -> str:
-    """One line per published statement, worded from the measured counts."""
+    """One line per statement of the claims table, worded from the measured counts."""
     robust = results["robustness"]["selfies"]
     names = [ex.config_name("selfies", f) for f in ex.FAMILIES]
     total = sum(
