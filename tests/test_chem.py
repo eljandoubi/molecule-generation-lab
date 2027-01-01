@@ -18,8 +18,14 @@ def test_parse_molecule_rejects_empty_and_broken_strings():
 
 def test_parse_molecule_needs_at_least_one_atom():
     # RDKit accepts the empty string as a zero-atom molecule; it is not valid here.
-    assert Chem.MolFromSmiles("") is not None
+    # It is the only zero-atom case found: a space, a dot, brackets and a lone
+    # hydrogen either fail to parse or keep their atom, so the count is a guard.
+    assert Chem.MolFromSmiles("").GetNumAtoms() == 0
     assert parse_molecule("") is None
+    for text in (" ", ".", "[]", "()"):
+        assert Chem.MolFromSmiles(text) is None
+        assert parse_molecule(text) is None
+    assert Chem.MolFromSmiles("[H][H]").GetNumAtoms() == 2
     assert parse_molecule("CC").GetNumAtoms() == 2
 
 

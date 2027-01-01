@@ -1,3 +1,4 @@
+import numpy as np
 import torch
 
 from molecule_generation.data import Subset, process_row, write_subset
@@ -12,6 +13,7 @@ from molecule_generation.experiment import (
     token_counts,
 )
 from molecule_generation.models import count_parameters
+from molecule_generation.train import batch_indices
 
 SMILES = ["CCO", "c1ccccc1", "CC(=O)O", "CCN", "CCC", "CCCC", "C1CC1", "CCCO"]
 
@@ -42,6 +44,22 @@ def test_corpus_has_padded_tensors_and_vocabularies_of_the_training_tokens(tmp_p
 def test_token_counts_include_the_end_token():
     ids = torch.tensor([[4, 5, 2, 0, 0], [4, 2, 0, 0, 0]])
     assert token_counts(ids).tolist() == [3, 2]
+
+
+def test_the_two_representations_of_a_seed_train_on_the_same_rows(tmp_path):
+    _write_subset(tmp_path / "subset.csv")
+    corpus = load_corpus(tmp_path / "subset.csv")
+    smiles = corpus.tensor("smiles", "train")
+    selfies = corpus.tensor("selfies", "train")
+    assert len(smiles) == len(selfies) == len(corpus.subset.train)
+    orders = [batch_indices(len(ids), 2, 5, seed=1) for ids in (smiles, selfies)]
+    assert np.array_equal(orders[0], orders[1])
+    for row in orders[0].ravel().tolist():
+        entry = corpus.subset.train[row]
+        smiles_tokens = corpus.vocabs["smiles"].decode(smiles[row].tolist())
+        selfies_tokens = corpus.vocabs["selfies"].decode(selfies[row].tolist())
+        assert "".join(smiles_tokens) == entry.smiles
+        assert "".join(selfies_tokens) == entry.selfies
 
 
 def test_both_families_start_from_the_same_weights_for_a_seed():
