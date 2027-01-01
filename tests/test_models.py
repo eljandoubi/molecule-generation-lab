@@ -1,3 +1,4 @@
+import pytest
 import torch
 
 from molecule_generation.models import Transformer, count_parameters
@@ -42,6 +43,24 @@ def test_cached_steps_give_the_logits_of_the_full_forward_pass():
             logits, past = model.step(ids[:, position : position + 1], past, position)
             rows.append(logits[:, 0])
     assert torch.allclose(torch.stack(rows, dim=1), full, atol=1e-5)
+
+
+def test_a_cached_causal_step_refuses_several_new_tokens():
+    # The attention of a cached step has no mask, so two new tokens would see
+    # each other; only the bidirectional model may take a block at once.
+    model = make(causal=True)
+    ids = torch.randint(0, 12, (3, 8))
+    with torch.no_grad():
+        _, past = model.step(ids[:, :4])
+        with pytest.raises(ValueError, match="one token at a time"):
+            model.step(ids[:, 4:6], past, start=4)
+        logits, _ = model.step(ids[:, 4:5], past, start=4)
+    assert logits.shape == (3, 1, 12)
+    open_model = make(causal=False)
+    with torch.no_grad():
+        _, past = open_model.step(ids[:, :4])
+        logits, _ = open_model.step(ids[:, 4:6], past, start=4)
+    assert logits.shape == (3, 2, 12)
 
 
 def test_parameter_count_follows_the_architecture():

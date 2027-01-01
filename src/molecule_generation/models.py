@@ -86,6 +86,8 @@ class Transformer(nn.Module):
         self, ids: Tensor, past: list[Past] | None = None, start: int = 0
     ) -> tuple[Tensor, list[Past]]:
         """Logits for ids at positions start onwards, plus the key-value cache."""
+        if self.causal and past is not None and ids.shape[1] > 1:
+            raise ValueError("a cached causal step takes one token at a time")
         positions = torch.arange(start, start + ids.shape[1], device=ids.device)
         x = self.tokens(ids) + self.positions(positions)
         present = []
