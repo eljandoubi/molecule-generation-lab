@@ -1,10 +1,13 @@
+import itertools
 import math
 
+import numpy as np
 import pytest
 import torch
 from torch import nn
 
 from molecule_generation import diffusion
+from molecule_generation.models import Transformer
 from molecule_generation.tokenizers import BOS_ID, MASK_ID
 
 VOCAB = 7  # four special tokens, then the symbols 4, 5 and 6
@@ -190,3 +193,32 @@ def test_training_loss_is_the_bound_per_position():
     # One position, so the loss is the bound itself; all sequences show symbol 4,
     # whose cost is -ln 0.5.
     assert abs(loss.item() - math.log(2)) < 0.1
+
+
+def test_estimator_matches_the_exact_bound_of_a_random_denoiser():
+    # The denoiser has no time input, so the expected loss at time t is a
+    # polynomial in t: the sum over the 2**L masks of t**k * (1 - t)**(L - k) times
+    # the masked loss, k being the number of masked tokens. Divided by t it has
+    # degree L - 1, and Gauss-Legendre quadrature with L nodes integrates it exactly.
+    torch.manual_seed(0)
+    model = Transformer(
+        VOCAB, 5, causal=False, d_model=16, n_layers=1, n_heads=2, d_ff=32
+    )
+    x = torch.tensor([[4, 5, 6, 5, 4]])
+    length = x.shape[1]
+    masks = torch.tensor(list(itertools.product([False, True], repeat=length)))
+    with torch.no_grad():
+        losses = diffusion.masked_nll(model, x.repeat(len(masks), 1), masks)
+    counts = masks.sum(dim=1)
+    nodes, weights = np.polynomial.legendre.leggauss(length)
+    exact = 0.0
+    for node, weight in zip(nodes, weights, strict=True):
+        t = 0.5 * (node + 1)
+        probability = t**counts * (1 - t) ** (length - counts)
+        exact += 0.5 * weight * float((probability * losses).sum()) / t
+    g = torch.Generator().manual_seed(5)
+    with torch.no_grad():
+        estimates = diffusion.nelbo(model, x.repeat(200_000, 1), g)
+    standard_error = estimates.std().item() / math.sqrt(len(estimates))
+    assert abs(estimates.mean().item() - exact) < 4 * standard_error
+    assert standard_error < 0.05
