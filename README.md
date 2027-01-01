@@ -4,7 +4,219 @@ At a budget that a laptop CPU can run, how do the molecular string representatio
 
 This is toy scale: 50,000 training molecules, Transformers of about half a million parameters, and minutes of CPU per model. The published results are at a very different scale, so only statements that do not depend on scale are compared.
 
-## Protocol
+## Results
+
+[table-headline]: # (begin)
+
+- The share of the 10,000 samples that are valid, distinct and new molecules, mean of 3 seeds, is SMILES autoregressive 55.3 %, SMILES diffusion 0.4 %, SELFIES autoregressive 99.9 %, SELFIES diffusion 94.2 %.
+- The diffusion bound minus the exact autoregressive NLL, per token, with a 95% interval over test molecules, is SMILES +0.709 [+0.702, +0.717], SELFIES +0.920 [+0.912, +0.928] nats.
+- 10,000 of 10,000 random SELFIES strings of 5 to 40 tokens decode to a molecule that RDKit parses, against 22 of 10,000 random SMILES token strings.
+
+[table-headline-end]: # (end)
+
+Every table on this page is printed by `scripts/report.py` from the files in `results/`, and a test compares them with this text. Numbers in round brackets are standard deviations over the three seeds; numbers in square brackets are 95% intervals. A sample is valid when it decodes (SELFIES) and RDKit parses it into a molecule with at least one atom; novel means not in the 50,000 training molecules.
+
+### The three statements
+
+[table-verdicts]: # (begin)
+
+- S1, in the form tested: does not hold. 10,000 of 10,000 random SELFIES strings and 59,965 of 60,000 samples of the trained SELFIES models decode to a molecule that RDKit parses. The failed samples: 0 decoder errors, 35 empty strings, 0 RDKit failures.
+- S2, experimental form: the 95% interval of the per-token gap (diffusion bound minus exact autoregressive NLL) is above zero for both representations.
+- S3, the hypothesis of this repository (validity lower and novelty higher at tau 1.15 than at tau 0.7): holds in all three seeds for 0 of 4 configurations.
+
+[table-verdicts-end]: # (end)
+
+The unit forms of S2 and S3 are tests with the hand calculation written next to each assertion. For S2: `test_bound_at_the_optimal_denoiser_is_the_entropy_of_the_law` (length 1 over three symbols with law 0.5, 0.3 and 0.2, whose entropy is 1.029653 nats, and the estimator within four standard errors of it), `test_two_token_bound_is_above_the_exact_likelihood_and_the_estimator_finds_it` (length 2, bound 2.557998 nats against an exact 2.525729) and `test_sampler_reproduces_the_likelihood_of_the_two_token_model`. For S3: the metric tests in `tests/test_metrics.py`, on sets small enough to count by hand. They pass.
+
+### E1: four configurations
+
+10,000 samples per run at temperature 1; the diffusion models use 32 network calls.
+
+[table-e1]: # (begin)
+
+| Configuration | Valid % | Unique % | Novel % | Valid, distinct, new % | IntDiv | W1 logP | W1 QED | New scaffolds % |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| SMILES autoregressive | 55.32 (0.18) | 99.98 (0.03) | 99.99 (0.01) | 55.30 (0.19) | 0.869 (0.002) | 0.131 (0.022) | 0.006 (0.003) | 84.5 (0.6) |
+| SMILES diffusion | 0.66 (0.21) | 67.86 (22.87) | 100.00 (0.00) | 0.42 (0.11) | 0.912 (0.010) | 1.548 (0.253) | 0.262 (0.048) | 87.6 (7.9) |
+| SELFIES autoregressive | 99.99 (0.01) | 99.87 (0.04) | 100.00 (0.00) | 99.86 (0.04) | 0.896 (0.001) | 0.437 (0.147) | 0.150 (0.011) | 95.7 (0.0) |
+| SELFIES diffusion | 99.89 (0.10) | 94.34 (0.32) | 100.00 (0.00) | 94.24 (0.41) | 0.923 (0.002) | 0.884 (0.143) | 0.340 (0.007) | 98.6 (0.1) |
+
+[table-e1-end]: # (end)
+
+![Share of valid, unique, novel and valid-distinct-new samples](results/figures/e1_samples.png)
+
+Paired differences between two configurations of the same seed, in percentage points for the first three columns, with a 95% bootstrap interval over the three seeds:
+
+[table-paired]: # (begin)
+
+| Comparison | Valid, points | Novel, points | Valid, distinct, new, points | IntDiv | W1 logP |
+| --- | --- | --- | --- | --- | --- |
+| SELFIES minus SMILES, autoregressive | +44.68 [+44.47, +44.83] | +0.01 [+0.00, +0.02] | +44.56 [+44.38, +44.67] | +0.027 [+0.026, +0.028] | +0.306 [+0.125, +0.438] |
+| SELFIES minus SMILES, diffusion | +99.23 [+99.02, +99.55] | +0.00 [+0.00, +0.00] | +93.82 [+93.50, +94.28] | +0.010 [+0.002, +0.019] | -0.664 [-0.801, -0.496] |
+| Diffusion minus autoregressive, SMILES | -54.66 [-54.76, -54.47] | +0.01 [+0.00, +0.02] | -54.88 [-55.18, -54.69] | +0.044 [+0.037, +0.052] | +1.417 [+1.152, +1.607] |
+| Diffusion minus autoregressive, SELFIES | -0.10 [-0.21, -0.03] | +0.00 [+0.00, +0.00] | -5.62 [-6.06, -5.17] | +0.027 [+0.026, +0.028] | +0.447 [+0.299, +0.567] |
+
+[table-paired-end]: # (end)
+
+SELFIES raises the share of valid, distinct, new samples in both families: by 44.56 points for the autoregressive model and by 93.82 points for the diffusion model. Diffusion lowers it in both representations: by 54.88 points for SMILES and by 5.62 points for SELFIES. SMILES diffusion produces almost no valid molecule (0.66 % of its samples, 197 valid samples in 30,000 over the three seeds). With SELFIES, diffusion is valid 99.89 % of the time, and its loss against the autoregressive model is in uniqueness (94.34 % against 99.87 %); validity is almost the same (99.89 % against 99.99 %).
+
+Valid, distinct and new counts validity and novelty. It does not say that the samples look like the test set. The W1 columns show that the valid samples differ from the test set in their properties, and more so for SELFIES: W1 of QED is 0.006 for SMILES autoregressive, 0.150 for SELFIES autoregressive and 0.340 for SELFIES diffusion. W1 is computed on the valid samples only, so a model that loses almost half of its samples to the parser is scored on the molecules that survive, and the comparison across representations is not like for like. For SMILES diffusion the uniqueness, IntDiv, W1 and scaffold columns rest on 197 valid samples in total and are not reliable estimates.
+
+### S2: the diffusion bound against the exact likelihood
+
+Test set of 5,000 molecules. Per token means per predicted token, the tokens of the molecule plus its end token.
+
+[table-nll]: # (begin)
+
+| Representation | Autoregressive NLL per token | Diffusion bound per token | Gap per token [95% interval] | Gap per seed | Interval |
+| --- | --- | --- | --- | --- | --- |
+| SMILES | 0.797 (0.000) | 1.507 (0.022) | +0.709 [+0.702, +0.717] | +0.690, +0.732, +0.706 | above zero |
+| SELFIES | 0.999 (0.002) | 1.919 (0.036) | +0.920 [+0.912, +0.928] | +0.938, +0.879, +0.942 | above zero |
+
+[table-nll-end]: # (end)
+
+[table-nll_molecule]: # (begin)
+
+| Representation | Predicted tokens per molecule | Autoregressive NLL, nats per molecule | Diffusion bound, nats per molecule | Monte Carlo SE of the bound |
+| --- | --- | --- | --- | --- |
+| SMILES | 38.8 | 30.89 (0.02) | 58.38 (0.84) | 0.210 |
+| SELFIES | 37.9 | 37.82 (0.08) | 72.64 (1.37) | 0.206 |
+
+[table-nll_molecule-end]: # (end)
+
+S2 holds in its experimental form. The bound is above the exact autoregressive likelihood in both representations, by 0.709 nats per token for SMILES and 0.920 for SELFIES, and the gap is positive in every seed. The Monte Carlo error of the bound (0.210 and 0.206 nats per molecule) is small next to these gaps. This compares two different models. It does not show that the bound is above the diffusion model's own likelihood, which cannot be computed here; the unit tests above check that on cases small enough to count.
+
+The gaps are larger than in the source. Sahoo et al. give the bound and the autoregressive baseline as perplexities: 27.04 against 22.32 on LM1B and 23.21 against 17.54 on OpenWebText. The log of each ratio is a gap of 0.192 and 0.280 nats per token (derived here, the paper does not print them). The gaps measured here are several times larger. This experiment cannot say why. A gap holds the looseness of the bound, the weaker fit of a diffusion model after 1,200 steps, and the cost of the padding positions that the autoregressive likelihood does not predict. Read a gap only inside a representation, because SMILES and SELFIES models give probability to different strings.
+
+### S1: random strings and the samples of the trained models
+
+[table-robustness]: # (begin)
+
+| Set | Strings | Valid | Decoder error | Empty | RDKit failure | Valid % |
+| --- | --- | --- | --- | --- | --- | --- |
+| Random SMILES strings | 10,000 | 22 | 0 | 0 | 9,978 | 0.22 |
+| Random SELFIES strings | 10,000 | 10,000 | 0 | 0 | 0 | 100.00 |
+| SMILES samples, autoregressive | 30,000 | 16,595 | 0 | 0 | 13,405 | 55.32 |
+| SMILES samples, diffusion | 30,000 | 197 | 0 | 14 | 29,789 | 0.66 |
+| SELFIES samples, autoregressive | 30,000 | 29,998 | 0 | 2 | 0 | 99.99 |
+| SELFIES samples, diffusion | 30,000 | 29,967 | 0 | 33 | 0 | 99.89 |
+
+[table-robustness-end]: # (end)
+
+S1 does not hold in the form fixed in advance, and all 35 failures are empty strings. Every SELFIES row has 0 decoder errors and 0 RDKit failures: the decoder handled every string it was given, and RDKit parsed every molecule it returned. All 10,000 random SELFIES strings gave a molecule, against 22 of 10,000 random SMILES token strings. Of the 60,000 samples of the trained SELFIES models, 35 decoded to nothing (2 autoregressive, 33 diffusion). The rule written before the runs asks for a molecule with at least one atom from every sample, so these count as failures. An empty result comes from a sample with no token before its first end or padding token, or from tokens that carry no atom; the result files do not separate the two. The decoder ran with the default valence constraints of the installed library, which `results/selfies_robustness.json` lists next to the library versions.
+
+### S3: temperature sweep
+
+[table-temperature]: # (begin)
+
+| Configuration | tau 0.7 | tau 0.85 | tau 1 | tau 1.15 | Hypothesis holds in |
+| --- | --- | --- | --- | --- | --- |
+| SMILES autoregressive | 82.05 / 99.92 / 100.00 / 0.28 | 71.20 / 99.98 / 99.98 / 0.15 | 55.05 / 100.00 / 100.00 / 0.12 | 38.65 / 100.00 / 100.00 / 0.29 | 0 of 3 seeds |
+| SMILES diffusion | 1.10 / 100.00 / 100.00 / 0.77 | 0.73 / 95.66 / 100.00 / 0.57 | 0.57 / 84.62 / 100.00 / 1.31 | 0.80 / 66.98 / 100.00 / 1.94 | 0 of 3 seeds |
+| SELFIES autoregressive | 100.00 / 99.97 / 100.00 / 0.31 | 100.00 / 99.98 / 99.98 / 0.15 | 99.98 / 99.97 / 100.00 / 0.44 | 99.98 / 99.80 / 100.00 / 0.83 | 0 of 3 seeds |
+| SELFIES diffusion | 100.00 / 98.40 / 100.00 / 0.82 | 100.00 / 97.75 / 100.00 / 0.44 | 99.92 / 96.98 / 100.00 / 0.91 | 99.85 / 95.86 / 100.00 / 1.45 | 0 of 3 seeds |
+
+Each cell is valid % / unique % / novel % / W1 distance of logP to the test set over the valid samples, the mean of 3 seeds.
+
+[table-temperature-end]: # (end)
+
+![Valid and novel samples against the temperature](results/figures/temperature.png)
+
+The hypothesis does not hold for any configuration. Validity does fall with temperature where there is validity to lose: SMILES autoregressive goes from 82.05 % at tau 0.7 to 38.65 % at tau 1.15. Novelty stays between 99.98 % and 100.00 % in every cell, which is what one expects from models trained for about 1.5 passes over the data, so the strict inequality on novelty cannot hold. The price of the low temperature shows in the properties: SMILES autoregressive at tau 0.7 is the most valid, and its W1 of logP is 0.28 against 0.12 at tau 1. SMILES diffusion stays between 0.57 % and 1.10 % valid at every temperature, and both SELFIES models are valid at every temperature, so the temperature decides little for them. A trade-off between validity and novelty needs a generator that copies training molecules at low temperature, and these models do not.
+
+### E2: network calls of the diffusion sampler
+
+[table-steps]: # (begin)
+
+| Sampler | Network calls | Valid % | Novel % | Valid, distinct, new % | W1 logP | W1 QED | Seconds per 1,000 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| autoregressive | 57 | 99.98 (0.03) | 100.00 (0.00) | 99.95 (0.05) | 0.442 (0.170) | 0.151 (0.012) | 1.0 (0.1) |
+| diffusion | 8 | 99.93 (0.08) | 100.00 (0.00) | 97.02 (0.85) | 0.885 (0.134) | 0.346 (0.012) | 2.3 (0.2) |
+| diffusion | 16 | 99.92 (0.06) | 100.00 (0.00) | 96.85 (0.79) | 0.891 (0.100) | 0.341 (0.002) | 4.6 (0.3) |
+| diffusion | 32 | 99.92 (0.03) | 100.00 (0.00) | 96.90 (0.48) | 0.909 (0.140) | 0.341 (0.008) | 9.5 (1.2) |
+| diffusion | 64 | 99.90 (0.17) | 100.00 (0.00) | 96.97 (0.51) | 0.900 (0.130) | 0.339 (0.009) | 19.6 (0.3) |
+| diffusion | 128 | 99.93 (0.08) | 100.00 (0.00) | 97.08 (0.55) | 0.891 (0.095) | 0.342 (0.009) | 38.9 (3.1) |
+
+Representation: SELFIES, 2,000 samples per seed. The autoregressive samples and the 32-step diffusion samples were drawn a second time here and matched the first 2,000 samples of E1 in 6 of 6 runs.
+
+[table-steps-end]: # (end)
+
+![Sample quality against the number of network calls](results/figures/steps.png)
+
+More network calls buy nothing measurable at this scale. From 8 to 128 calls the share of valid, distinct, new samples stays between 96.85 % and 97.08 %, and W1 of logP between 0.885 and 0.909. Both move less than the spread over seeds (0.095 to 0.140 for W1 of logP). The time per 1,000 samples grows from 2.3 s to 38.9 s. The autoregressive model is at least as good on every column and faster than the 8-call sampler: 99.95 % valid, distinct, new, W1 of logP 0.442, 1.0 s per 1,000 samples. Its 57 calls are single-token calls on a cache, so a call there costs less than a full-sequence call of the diffusion sampler. The quality of the diffusion samples is set by the trained denoiser, not by the number of calls. E2 ran for SELFIES diffusion only, the configuration the E1 rule selects, so nothing here says whether more calls help SMILES diffusion.
+
+### Exploratory budget check
+
+Seed 0 only: the four configurations trained for four times as many steps at the same peak rates, then sampled 2,000 times at temperature 1 (32 network calls for diffusion) and scored on the test set. The 1,200-step rows are the first 2,000 samples of E1 and the test likelihood of the same seed-0 models. One seed gives a direction, not an interval.
+
+[table-budget]: # (begin)
+
+| Configuration | Steps | Valid % | Valid, distinct, new % | W1 logP | W1 QED | NLL or bound per token | Gap per token |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| SMILES autoregressive | 1,200 | 54.65 | 54.65 | 0.138 | 0.004 | 0.797 | - |
+| SMILES autoregressive | 4,800 | 85.70 | 85.70 | 0.073 | 0.007 | 0.684 | - |
+| SMILES diffusion | 1,200 | 0.65 | 0.50 | 1.665 | 0.283 | 1.487 | +0.690 |
+| SMILES diffusion | 4,800 | 2.20 | 2.20 | 0.661 | 0.061 | 1.157 | +0.473 |
+| SELFIES autoregressive | 1,200 | 99.95 | 99.90 | 0.596 | 0.157 | 0.997 | - |
+| SELFIES autoregressive | 4,800 | 100.00 | 100.00 | 0.245 | 0.074 | 0.802 | - |
+| SELFIES diffusion | 1,200 | 99.90 | 96.35 | 1.052 | 0.338 | 1.936 | +0.938 |
+| SELFIES diffusion | 4,800 | 100.00 | 99.70 | 0.628 | 0.258 | 1.373 | +0.572 |
+
+[table-budget-end]: # (end)
+
+Four times the steps lowers the NLL or bound of every configuration and leaves the order of E1 unchanged. SMILES autoregressive goes from 54.65 % to 85.70 % valid and from 0.797 to 0.684 nats per token. SMILES diffusion goes from 0.65 % to 2.20 % valid, which is still almost no valid molecule. The SELFIES models stay valid and move closer to the test set in properties: W1 of QED falls from 0.157 to 0.074 for the autoregressive model and from 0.338 to 0.258 for diffusion. The gap of the diffusion bound to the autoregressive likelihood shrinks with the steps, from +0.690 to +0.473 nats per token for SMILES and from +0.938 to +0.572 for SELFIES. So part of the gaps of S2 is the fit of the diffusion model at 1,200 steps, and they stay above the 0.192 and 0.280 of the source. This is one seed and one extra budget; it does not say where the curves flatten.
+
+### Cost, data, pilot and property check
+
+[table-compute]: # (begin)
+
+| Configuration | Parameters | Peak rate | Training s, 1,200 steps | Sampling s, 10,000 | Peak memory MB | Validation NLL at step 600 / 1,200 |
+| --- | --- | --- | --- | --- | --- | --- |
+| SMILES autoregressive | 458,208 | 0.003 | 130 (22) | 10 (1) | 495 | 36.6 / 31.0 |
+| SMILES diffusion | 458,208 | 0.003 | 118 (35) | 99 (1) | 495 | 69.2 / 58.7 |
+| SELFIES autoregressive | 461,664 | 0.003 | 99 (9) | 12 (2) | 495 | 43.0 / 37.7 |
+| SELFIES diffusion | 461,664 | 0.003 | 111 (10) | 110 (5) | 495 | 84.3 / 72.3 |
+
+One-minute load average at the end of the training runs: 11 to 77 on a shared 10-core machine, so the timings are rough.
+
+[table-compute-end]: # (end)
+
+[table-data]: # (begin)
+
+| Item | Value |
+| --- | --- |
+| Rows of the file processed | 61,542 |
+| Molecules kept | 60,000 |
+| Train / validation / test | 50,000 / 5,000 / 5,000 |
+| Failed the SELFIES round trip | 0 |
+| Dropped for over 56 tokens: SMILES / SELFIES / either | 2.27 % / 1.76 % / 2.50 % |
+| Skipped for a token absent from the training set | 5 |
+| Vocabulary with 4 special tokens: SMILES / SELFIES | 54 / 90 |
+| Training tokens per molecule, mean (95th percentile): SMILES / SELFIES | 37.8 (51) / 36.9 (50) |
+
+[table-data-end]: # (end)
+
+[table-pilot]: # (begin)
+
+| Family | Peak rate | Validation NLL per molecule | Monte Carlo SE | Chosen |
+| --- | --- | --- | --- | --- |
+| autoregressive | 0.001 | 48.4 | 0.0 | no |
+| autoregressive | 0.003 | 42.0 | 0.0 | yes |
+| diffusion | 0.001 | 91.3 | 0.5 | no |
+| diffusion | 0.003 | 84.1 | 0.5 | yes |
+
+[table-pilot-end]: # (end)
+
+[table-property]: # (begin)
+
+| Column | Mean absolute difference | Largest difference | Share of rows within 0.01 (%) | Correlation |
+| --- | --- | --- | --- | --- |
+| logP | 0.0000 | 0.0000 | 100.0 | 1.00000 |
+| qed | 0.0122 | 0.0404 | 50.3 | 0.99459 |
+
+[table-property-end]: # (end)
+
+## Protocol and method notes
 
 This section was written and committed before any reported model was trained. The numbers in it are decisions, not results. Every later change is listed under "Changes to the protocol" at the end of the section.
 
@@ -66,10 +278,58 @@ Statistics. Mean and standard deviation over the three seeds. Comparisons betwee
 
 ### Changes to the protocol
 
-Entries 1 to 5 were made before any test molecule was scored or any sample was drawn from a reported model. An entry made after that point would say so.
+Entries 1 to 5 were written while the twelve models were training. Before them, 500 to 1,000 samples were drawn from the seed-0 models of three configurations (SMILES autoregressive, SMILES diffusion, SELFIES diffusion) to time the samplers, and scored against the first 500 test molecules. They are the first samples of the same runs in E1, no entry answers to them, and the protocol text above the entries was not edited. An entry made after the E1 numbers were seen says so.
 
 1. Per-token values of the diffusion bound were not defined above. The bound of a molecule is divided by the number of its tokens plus the end token, the same count as for the autoregressive NLL of that molecule. The gap per token is the sum over the test molecules of (bound minus exact NLL) divided by the sum of those counts. Its interval resamples molecules, after the three seeds of each family are averaged per molecule; the gap of each seed is listed next to it.
 2. Sampling and likelihood evaluation run in chunks of 250 sequences, drawn in order from one seeded generator. A chunk of 1,000 took a diffusion process to 1.3 GB of memory. Because the chunks consume the generator in order, the first 2,000 samples of a 10,000-sample run are the same strings as a 2,000-sample run. The tau = 1 row of the temperature sweep and the 32-step row of E2 use this: they are checked against E1 instead of being drawn again. The pilot was run twice, with chunks of 1,000 and then 250, and chose 3e-3 for both families each time.
 3. During training the validation NLL of the first 500 validation molecules is recorded every 200 steps. It is a log; no choice depends on it.
 4. With three seeds, a percentile bootstrap of a mean of three paired differences gives the range of the three values (the chance that a resample repeats the smallest value three times is 1/27, above 2.5 percent). The per-seed differences are listed with every such interval.
 5. Two details the text above leaves open. The standard deviation over seeds divides by n - 1. Weight decay applies to weight matrices and embeddings but not to biases or normalization parameters.
+6. Added after the probes described above and the first E1 results had shown almost no valid sample from SMILES diffusion: the exploratory budget check of the results section, one seed and four times the steps. It was queued in one job with the temperature and E2 runs, before their numbers existed. It is not part of the protocol above, it cannot change a verdict, and it is reported apart.
+
+## Limits
+
+- Scale. The models have about half a million parameters and train for 1,200 steps, about 1.5 passes over 50,000 molecules of one dataset. The results behind S2 in the source are for models and corpora many orders of magnitude larger, so nothing here says how the two families rank at that scale.
+- Equal steps, not equal quality. All configurations get the same number of optimizer steps, so every comparison is specific to this budget. The budget check (one seed, four times the steps) raised the validity of SMILES autoregressive from 54.65 % to 85.70 % and shrank the gaps of S2, so a longer run changes the size of the differences; it left the order of E1 unchanged.
+- Three seeds. A standard deviation over three values is rough, and the bootstrap interval of three paired differences is their range. The bootstrap over test molecules covers the variation of the test set only, not the variation of training.
+- Tuning. The learning rate comes from a 300-step pilot on SMILES with two values per family, and the SELFIES runs use the SMILES choice, so the best rate at 1,200 steps may differ. The number of sampling steps, 32, is not tuned, and E2 covers SELFIES diffusion only.
+- Likelihoods across representations. SMILES and SELFIES models assign probabilities to different strings, so their NLL values are not comparable with each other. Only the gap between the bound and the exact value inside one representation is read. The diffusion bound also covers the padding positions, which the autoregressive likelihood does not need to predict.
+- Few and filtered samples. SMILES diffusion has 197 valid samples in 30,000, so its uniqueness, IntDiv, W1 and scaffold values are not reliable. W1 is computed on the valid samples only, so a representation with lower validity is scored on a filtered sample.
+- Definitions. New means not in the 50,000 training molecules, so a molecule from the rest of the ZINC250k file counts as new. Properties are recomputed with the installed RDKit because the qed column of the file does not match it (see the table above). Scaffold novelty is the share of distinct generated scaffolds that no training molecule has; it is not the Scaf metric of MOSES, and it counts molecules with one ring where the MOSES code (`compute_scaffold`) asks for at least two.
+- S1 and S3. The 35 empty SELFIES samples count as failures of S1, as the protocol says, and the files do not tell a sample with no token from tokens without an atom. The temperature hypothesis is a hypothesis of this repository; the parts of the MOSES paper read here do not state it.
+- Sources. Austin et al. was read as far as its abstract, and the references cited for the data and the method were not read. The argument that the plain uniform estimator has infinite variance under the linear schedule is written in the protocol above and is this repository's own, not a statement of Sahoo et al.
+- Timings are rough: the machine was shared, and the load averages are in the table.
+
+## What is in the repository
+
+| Path | Content |
+| --- | --- |
+| `src/molecule_generation/` | Tokenizers, the subset draw, RDKit helpers, the Transformer, the autoregressive and diffusion objectives and samplers, the training loop, the metrics, the statistics, the random-string test, and the code that writes the tables below |
+| `scripts/` | One script per step of the protocol, in the order of "Reproduce" |
+| `tests/` | Unit tests with the calculation written next to each assertion, and the test that the tables below are the rendering of `results/` |
+| `results/` | Every number of this page as json or npy: `runs/` (training), `e1/` (samples and likelihood), `temperature/`, `steps/`, `nll/` (per-molecule likelihoods of the test set), `budget/`, `figures/` |
+| `.github/workflows/ci.yml` | ruff and pytest on Python 3.11 and 3.12; the tests need neither the network nor the data file |
+
+## Reproduce
+
+Python 3.11 or later; the CPU build of torch is enough. The data file and the checkpoints are not in the repository (`data/` and `*.pt` are ignored). Everything runs on a laptop CPU with 4 threads; the cost table above lists the measured seconds per training run and per 10,000 samples.
+
+```
+pip install -e ".[dev]"
+python scripts/fetch_data.py          # downloads the file and checks its hash
+python scripts/make_subset.py         # data/subset.csv, results/data_subset.json
+python scripts/model_sizes.py
+python scripts/selfies_robustness.py  # E3
+python scripts/property_check.py
+python scripts/pilot_lr.py            # the peak learning rates
+python scripts/train_models.py        # 12 runs, resumable, weights in checkpoints/
+python scripts/eval_models.py         # E1 and the likelihoods
+python scripts/temperature_sweep.py   # S3
+python scripts/steps_sweep.py         # E2
+python scripts/budget_check.py        # exploratory, see the budget check
+python scripts/make_figures.py
+python scripts/report.py --write      # rewrite the tables of this page
+pytest
+```
+
+Training is deterministic on one machine with the same library versions: the autoregressive pilot gave the same validation values to four decimals in two runs. Sampling seeds are 1000 plus the run seed and likelihood seeds 2000 plus the run seed. The chunk size of 250 is part of the protocol because it decides how the generator is consumed.
