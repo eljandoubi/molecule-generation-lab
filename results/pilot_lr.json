@@ -1,0 +1,132 @@
+{
+  "steps": 300,
+  "seed": 100,
+  "representation": "smiles",
+  "batch_size": 64,
+  "rule": "lowest validation NLL per molecule on the first 1,000 validation molecules, the smaller rate on a tie",
+  "runs": [
+    {
+      "family": "autoregressive",
+      "peak_lr": 0.001,
+      "validation_nll_per_molecule": 48.4463,
+      "monte_carlo_se": 0.0,
+      "seconds": 194.2,
+      "seconds_per_step": 0.6473,
+      "loadavg_end": [
+        73.4,
+        32.76,
+        23.41
+      ],
+      "max_rss_mb": 517,
+      "final_train_loss": 1.2476,
+      "evaluations_on_500": [
+        {
+          "step": 100,
+          "value": 62.655
+        },
+        {
+          "step": 200,
+          "value": 51.942
+        },
+        {
+          "step": 300,
+          "value": 48.391
+        }
+      ]
+    },
+    {
+      "family": "autoregressive",
+      "peak_lr": 0.003,
+      "validation_nll_per_molecule": 41.9917,
+      "monte_carlo_se": 0.0,
+      "seconds": 107.0,
+      "seconds_per_step": 0.3568,
+      "loadavg_end": [
+        41.68,
+        37.85,
+        26.82
+      ],
+      "max_rss_mb": 517,
+      "final_train_loss": 1.088,
+      "evaluations_on_500": [
+        {
+          "step": 100,
+          "value": 57.257
+        },
+        {
+          "step": 200,
+          "value": 46.339
+        },
+        {
+          "step": 300,
+          "value": 41.936
+        }
+      ]
+    },
+    {
+      "family": "diffusion",
+      "peak_lr": 0.001,
+      "validation_nll_per_molecule": 91.2622,
+      "monte_carlo_se": 0.475,
+      "seconds": 36.3,
+      "seconds_per_step": 0.1209,
+      "loadavg_end": [
+        27.16,
+        34.59,
+        26.07
+      ],
+      "max_rss_mb": 517,
+      "final_train_loss": 1.5985,
+      "evaluations_on_500": [
+        {
+          "step": 100,
+          "value": 99.341
+        },
+        {
+          "step": 200,
+          "value": 93.289
+        },
+        {
+          "step": 300,
+          "value": 91.222
+        }
+      ]
+    },
+    {
+      "family": "diffusion",
+      "peak_lr": 0.003,
+      "validation_nll_per_molecule": 84.1081,
+      "monte_carlo_se": 0.4648,
+      "seconds": 44.3,
+      "seconds_per_step": 0.1477,
+      "loadavg_end": [
+        22.59,
+        31.87,
+        25.54
+      ],
+      "max_rss_mb": 517,
+      "final_train_loss": 1.4767,
+      "evaluations_on_500": [
+        {
+          "step": 100,
+          "value": 97.287
+        },
+        {
+          "step": 200,
+          "value": 88.54
+        },
+        {
+          "step": 300,
+          "value": 84.278
+        }
+      ]
+    }
+  ],
+  "chosen": {
+    "autoregressive": 0.003,
+    "diffusion": 0.003
+  },
+  "python": "3.12.13",
+  "torch": "2.16.0",
+  "threads": 4
+}

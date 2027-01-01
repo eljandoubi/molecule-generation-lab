@@ -1,0 +1,14 @@
+{
+  "vocabulary_size": {
+    "smiles": 54,
+    "selfies": 90
+  },
+  "positions": 57,
+  "parameters": {
+    "smiles-ar": 458208,
+    "smiles-diffusion": 458208,
+    "selfies-ar": 461664,
+    "selfies-diffusion": 461664
+  },
+  "largest_over_smallest_minus_one": 0.00754
+}
