@@ -4,7 +4,6 @@ import json
 import os
 import platform
 import time
-from pathlib import Path
 
 import numpy as np
 import rdkit
@@ -18,12 +17,8 @@ from molecule_generation.data import (
     subset_order,
     write_subset,
 )
+from molecule_generation.experiment import CAP, ROOT, SUBSET_SEED, SUBSET_SIZES
 from molecule_generation.tokenizers import tokenize
-
-ROOT = Path(__file__).resolve().parents[1]
-SEED = 0
-SIZES = (50_000, 5_000, 5_000)
-CAP = 56
 
 
 def length_summary(entries, representation):
@@ -43,8 +38,8 @@ def main() -> None:
     started = time.time()
     subset = draw_subset(
         raw,
-        subset_order(len(raw), SEED),
-        SIZES,
+        subset_order(len(raw), SUBSET_SEED),
+        SUBSET_SIZES,
         CAP,
         on_progress=lambda n, k: print(f"processed {n} kept {k}", flush=True),
     )
@@ -52,7 +47,7 @@ def main() -> None:
     stats = subset.stats
     processed = stats["processed"]
     result = {
-        "seed": SEED,
+        "seed": SUBSET_SEED,
         "token_cap": CAP,
         "rows_in_file": len(raw),
         "sizes": {

@@ -1,0 +1,64 @@
+import torch
+
+from molecule_generation.data import Subset, process_row, write_subset
+from molecule_generation.experiment import (
+    CONFIGS,
+    LENGTH,
+    build_model,
+    config_name,
+    load_corpus,
+    loss_function,
+    token_counts,
+)
+from molecule_generation.models import count_parameters
+
+SMILES = ["CCO", "c1ccccc1", "CC(=O)O", "CCN", "CCC", "CCCC", "C1CC1", "CCCO"]
+
+
+def _write_subset(path):
+    entries = [process_row(s) for s in SMILES]
+    subset = Subset(entries[:6], entries[6:7], entries[7:], {})
+    write_subset(subset, path)
+
+
+def test_config_names_cover_the_four_configurations():
+    names = [config_name(r, f) for r, f in CONFIGS]
+    assert names == ["smiles-ar", "smiles-diffusion", "selfies-ar", "selfies-diffusion"]
+
+
+def test_corpus_has_padded_tensors_and_vocabularies_of_the_training_tokens(tmp_path):
+    _write_subset(tmp_path / "subset.csv")
+    corpus = load_corpus(tmp_path / "subset.csv")
+    assert LENGTH == 57
+    assert corpus.tensor("smiles", "train").shape == (6, LENGTH)
+    assert corpus.tensor("selfies", "val").shape == (1, LENGTH)
+    assert corpus.tensor("smiles", "test").shape == (1, LENGTH)
+    # Four specials plus C, c, O, N, (, ), =, 1 for SMILES.
+    assert len(corpus.vocabs["smiles"]) == 4 + 8
+    assert int(corpus.tensor("smiles", "train").max()) < len(corpus.vocabs["smiles"])
+
+
+def test_token_counts_include_the_end_token():
+    ids = torch.tensor([[4, 5, 2, 0, 0], [4, 2, 0, 0, 0]])
+    assert token_counts(ids).tolist() == [3, 2]
+
+
+def test_both_families_start_from_the_same_weights_for_a_seed():
+    a = build_model("autoregressive", 54, seed=2)
+    b = build_model("diffusion", 54, seed=2)
+    assert a.causal and not b.causal
+    assert all(
+        torch.equal(x, y)
+        for x, y in zip(a.state_dict().values(), b.state_dict().values(), strict=True)
+    )
+    c = build_model("diffusion", 54, seed=3)
+    assert not torch.equal(a.tokens.weight, c.tokens.weight)
+    assert count_parameters(a) == count_parameters(c)
+
+
+def test_loss_functions_take_a_model_a_batch_and_a_generator():
+    x = torch.tensor([[4, 5, 2, 0, 0, 0, 0]] * 4)
+    for family in ("autoregressive", "diffusion"):
+        model = build_model(family, 9, seed=0)
+        value = loss_function(family)(model, x, torch.Generator().manual_seed(0))
+        assert value.ndim == 0 and torch.isfinite(value)
