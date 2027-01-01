@@ -66,9 +66,10 @@ Statistics. Mean and standard deviation over the three seeds. Comparisons betwee
 
 ### Changes to the protocol
 
-Entries 1 to 4 were made before any test molecule was scored or any sample was drawn from a reported model. An entry made after that point would say so.
+Entries 1 to 5 were made before any test molecule was scored or any sample was drawn from a reported model. An entry made after that point would say so.
 
 1. Per-token values of the diffusion bound were not defined above. The bound of a molecule is divided by the number of its tokens plus the end token, the same count as for the autoregressive NLL of that molecule. The gap per token is the sum over the test molecules of (bound minus exact NLL) divided by the sum of those counts. Its interval resamples molecules, after the three seeds of each family are averaged per molecule; the gap of each seed is listed next to it.
 2. Sampling and likelihood evaluation run in chunks of 250 sequences, drawn in order from one seeded generator. A chunk of 1,000 took a diffusion process to 1.3 GB of memory. Because the chunks consume the generator in order, the first 2,000 samples of a 10,000-sample run are the same strings as a 2,000-sample run. The tau = 1 row of the temperature sweep and the 32-step row of E2 use this: they are checked against E1 instead of being drawn again. The pilot was run twice, with chunks of 1,000 and then 250, and chose 3e-3 for both families each time.
 3. During training the validation NLL of the first 500 validation molecules is recorded every 200 steps. It is a log; no choice depends on it.
 4. With three seeds, a percentile bootstrap of a mean of three paired differences gives the range of the three values (the chance that a resample repeats the smallest value three times is 1/27, above 2.5 percent). The per-seed differences are listed with every such interval.
+5. Two details the text above leaves open. The standard deviation over seeds divides by n - 1. Weight decay applies to weight matrices and embeddings but not to biases or normalization parameters.
