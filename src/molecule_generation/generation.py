@@ -7,7 +7,7 @@ from torch import Tensor, nn
 
 from molecule_generation import autoregressive, diffusion
 
-SAMPLE_CHUNK = 1_000
+SAMPLE_CHUNK = 250
 
 
 def nll_draws(
