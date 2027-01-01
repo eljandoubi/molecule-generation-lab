@@ -16,6 +16,7 @@ from molecule_generation.data import (
     encode_entries,
     read_subset,
 )
+from molecule_generation.metrics import Reference, build_reference
 from molecule_generation.models import Transformer
 from molecule_generation.tokenizers import PAD_ID, Vocabulary
 from molecule_generation.train import LossFn
@@ -46,6 +47,9 @@ NLL_DRAWS = 8
 DIVERSITY_SAMPLES = 2_000
 BOOTSTRAPS = 2_000
 STATS_SEED = 0
+
+SAMPLING_SEED = 1000
+NLL_SEED = 2000
 
 ROBUSTNESS_STRINGS = 10_000
 ROBUSTNESS_TOKENS = (5, 40)
@@ -87,10 +91,24 @@ def load_corpus(path: Path | None = None) -> Corpus:
     return Corpus(subset, vocabs, ids)
 
 
+def reference_of(corpus: Corpus) -> Reference:
+    """Training smiles and scaffolds, and the test properties, for the metrics."""
+    train = [entry.smiles for entry in corpus.subset.train]
+    test = [entry.smiles for entry in corpus.subset.test]
+    return build_reference(train, test)
+
+
 def build_model(family: str, vocab_size: int, seed: int) -> Transformer:
     """A freshly initialised model of the family; the seed fixes the weights."""
     torch.manual_seed(seed)
     return Transformer(vocab_size, LENGTH, causal=family == "autoregressive")
+
+
+def load_model(family: str, vocab_size: int, seed: int, path: Path) -> Transformer:
+    """A model of the family with the weights saved at path."""
+    model = build_model(family, vocab_size, seed)
+    model.load_state_dict(torch.load(path, weights_only=True))
+    return model
 
 
 def loss_function(family: str) -> LossFn:

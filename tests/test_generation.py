@@ -2,8 +2,14 @@ import pytest
 import torch
 
 from molecule_generation import autoregressive
-from molecule_generation.generation import draw_samples, nll_draws, summarize_draws
+from molecule_generation.generation import (
+    draw_samples,
+    nll_draws,
+    strings_of,
+    summarize_draws,
+)
 from molecule_generation.models import Transformer
+from molecule_generation.tokenizers import Vocabulary
 
 LENGTH = 7
 
@@ -83,3 +89,9 @@ def test_summary_of_draws_matches_a_hand_calculation():
 def test_summary_of_a_single_exact_row_has_no_error():
     mean, standard_error = summarize_draws(torch.tensor([[1.0, 2.0]]))
     assert mean.tolist() == [1.0, 2.0] and standard_error == 0.0
+
+
+def test_strings_of_stop_at_the_first_end_or_padding_token():
+    vocab = Vocabulary(["C", "O", "N"])  # ids: C 4, N 5, O 6 after the four specials
+    samples = torch.tensor([[4, 6, 2, 0], [4, 5, 0, 6], [2, 4, 4, 4], [4, 4, 4, 4]])
+    assert strings_of(samples, vocab) == ["CO", "CN", "", "CCCC"]

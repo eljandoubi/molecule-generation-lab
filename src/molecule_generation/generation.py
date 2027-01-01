@@ -6,6 +6,7 @@ import torch
 from torch import Tensor, nn
 
 from molecule_generation import autoregressive, diffusion
+from molecule_generation.tokenizers import Vocabulary
 
 SAMPLE_CHUNK = 250
 
@@ -42,6 +43,11 @@ def summarize_draws(estimates: Tensor) -> tuple[Tensor, float]:
         return estimates[0], 0.0
     variance = estimates.var(dim=0, unbiased=True)
     return estimates.mean(dim=0), float((variance.sum() / draws).sqrt() / n)
+
+
+def strings_of(samples: Tensor, vocab: Vocabulary) -> list[str]:
+    """The string of each sample: its tokens before the first end or padding token."""
+    return ["".join(vocab.decode(row)) for row in samples.tolist()]
 
 
 def draw_samples(

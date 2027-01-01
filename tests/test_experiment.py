@@ -7,6 +7,7 @@ from molecule_generation.experiment import (
     build_model,
     config_name,
     load_corpus,
+    load_model,
     loss_function,
     token_counts,
 )
@@ -62,3 +63,12 @@ def test_loss_functions_take_a_model_a_batch_and_a_generator():
         model = build_model(family, 9, seed=0)
         value = loss_function(family)(model, x, torch.Generator().manual_seed(0))
         assert value.ndim == 0 and torch.isfinite(value)
+
+
+def test_load_model_restores_the_saved_weights(tmp_path):
+    model = build_model("diffusion", 54, seed=4)
+    torch.save(model.state_dict(), tmp_path / "weights.pt")
+    loaded = load_model("diffusion", 54, seed=99, path=tmp_path / "weights.pt")
+    pairs = zip(model.state_dict().values(), loaded.state_dict().values(), strict=True)
+    assert all(torch.equal(a, b) for a, b in pairs)
+    assert not loaded.causal
