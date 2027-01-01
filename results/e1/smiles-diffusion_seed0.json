@@ -1,0 +1,61 @@
+{
+  "configuration": "smiles-diffusion",
+  "representation": "smiles",
+  "family": "diffusion",
+  "seed": 0,
+  "samples": 10000,
+  "temperature": 1.0,
+  "diffusion_steps": 32,
+  "sampling_seed": 1000,
+  "sampling_seconds": 98.11899225000525,
+  "metrics": {
+    "samples": 10000,
+    "valid": 79,
+    "distinct": 54,
+    "distinct_new": 54,
+    "validity": 0.0079,
+    "uniqueness": 0.6835443037974683,
+    "novelty": 1.0,
+    "valid_distinct_new": 0.0054,
+    "internal_diversity": 0.9230111864001589,
+    "w1_logp": 1.7372317978734184,
+    "w1_qed": 0.2634514640556171,
+    "scaffold_novelty": 0.8
+  },
+  "first_2000": {
+    "samples": 2000,
+    "valid": 13,
+    "distinct": 10,
+    "distinct_new": 10,
+    "validity": 0.0065,
+    "uniqueness": 0.7692307692307693,
+    "novelty": 1.0,
+    "valid_distinct_new": 0.005,
+    "internal_diversity": 0.8565978388462908,
+    "w1_logp": 1.6645988756923082,
+    "w1_qed": 0.2834548697766612,
+    "scaffold_novelty": 1.0
+  },
+  "outcomes": {
+    "strings": 10000,
+    "valid": 79,
+    "decoder_error": 0,
+    "empty": 6,
+    "rdkit_failure": 9915
+  },
+  "nll": {
+    "molecules": 5000,
+    "draws": 8,
+    "mean_nll_per_molecule": 57.61854934692383,
+    "nll_per_token": 1.4869303703308105,
+    "monte_carlo_se_per_molecule": 0.21073134243488312,
+    "mean_tokens_per_molecule": 38.75,
+    "seconds": 9.952621709002415
+  },
+  "loadavg_end": [
+    9.0380859375,
+    12.00732421875,
+    17.2666015625
+  ],
+  "max_rss_mb": 1013.284864
+}
