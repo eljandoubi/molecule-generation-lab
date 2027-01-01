@@ -1,0 +1,31 @@
+{
+  "strings": 10000,
+  "tokens_per_string": [
+    5,
+    40
+  ],
+  "seed": 0,
+  "versions": {
+    "python": "3.12.13",
+    "rdkit": "2026.09.3",
+    "selfies": "2.1.1"
+  },
+  "smiles": {
+    "strings": 10000,
+    "valid": 22,
+    "decoder_error": 0,
+    "empty": 0,
+    "rdkit_failure": 9978,
+    "alphabet_size": 50,
+    "share_valid": 0.0022
+  },
+  "selfies": {
+    "strings": 10000,
+    "valid": 10000,
+    "decoder_error": 0,
+    "empty": 0,
+    "rdkit_failure": 0,
+    "alphabet_size": 86,
+    "share_valid": 1.0
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "rows": 1000,
+  "selection": "the first rows of the seeded order of the subset draw",
+  "rdkit": "2026.09.3",
+  "logp": {
+    "rows": 1000,
+    "mean_abs_difference": 1.3614109839465981e-15,
+    "max_abs_difference": 6.217248937900877e-15,
+    "share_within_tolerance": 1.0,
+    "tolerance": 0.01,
+    "pearson": 1.0
+  },
+  "qed": {
+    "rows": 1000,
+    "mean_abs_difference": 0.012248268183272473,
+    "max_abs_difference": 0.04041731548976957,
+    "share_within_tolerance": 0.503,
+    "tolerance": 0.01,
+    "pearson": 0.9945885669789264
+  }
+}
