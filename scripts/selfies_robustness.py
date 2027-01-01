@@ -1,10 +1,9 @@
 """E3, claim S1: what the parsers make of random token strings."""
 
-import json
-
 import selfies
 
 from molecule_generation import experiment as ex
+from molecule_generation.files import write_json
 from molecule_generation.robustness import count_outcomes, random_strings
 from molecule_generation.tokenizers import SPECIALS
 
@@ -31,7 +30,7 @@ def main() -> None:
         result[representation] = counts
         print(representation, counts, flush=True)
     out = ex.ROOT / "results" / "selfies_robustness.json"
-    out.write_text(json.dumps(result, indent=2) + "\n")
+    write_json(out, result)
     print(out)
 
 

@@ -9,6 +9,7 @@ from molecule_generation.experiment import (
     build_model,
     config_name,
 )
+from molecule_generation.files import write_json
 from molecule_generation.models import count_parameters
 
 
@@ -27,7 +28,7 @@ def main() -> None:
         "largest_over_smallest_minus_one": round(spread, 5),
     }
     out = ROOT / "results" / "model_sizes.json"
-    out.write_text(json.dumps(result, indent=2) + "\n")
+    write_json(out, result)
     print(json.dumps(result, indent=2))
     print(out)
 

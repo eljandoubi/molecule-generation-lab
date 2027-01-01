@@ -9,6 +9,7 @@ import torch
 import eval_models
 import train_models
 from molecule_generation import experiment as ex
+from molecule_generation.files import atomic, readable, write_json
 from molecule_generation.generation import draw_samples, strings_of
 from molecule_generation.metrics import sample_metrics
 
@@ -31,14 +32,15 @@ def main() -> None:
     for representation, family in ex.CONFIGS:
         name = ex.config_name(representation, family)
         out = out_dir / f"{name}_seed{SEED}.json"
-        if out.exists():
+        if readable(out):
             print(f"skip {name}", flush=True)
             continue
         print(f"train {name} for {steps} steps", flush=True)
         model, run = train_models.train_one(
             corpus, representation, family, SEED, chosen[family], steps
         )
-        torch.save(model.state_dict(), args.checkpoints / f"{name}_long_seed{SEED}.pt")
+        with atomic(args.checkpoints / f"{name}_long_seed{SEED}.pt") as partial:
+            torch.save(model.state_dict(), partial)
         samples = draw_samples(
             family,
             model,
@@ -77,7 +79,7 @@ def main() -> None:
             "metrics": metrics,
             "nll": nll,
         }
-        out.write_text(json.dumps(record, indent=2) + "\n")
+        write_json(out, record)
         print(out, metrics["validity"], nll["nll_per_token"], flush=True)
 
 

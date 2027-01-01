@@ -9,6 +9,7 @@ from pathlib import Path
 import torch
 
 from molecule_generation import experiment as ex
+from molecule_generation.files import readable, write_json
 from molecule_generation.generation import (
     autoregressive_calls,
     draw_samples,
@@ -68,7 +69,7 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     for seed in args.seeds:
         out = out_dir / f"seed{seed}.json"
-        if out.exists():
+        if readable(out):
             print(f"skip seed {seed}", flush=True)
             continue
         rows = []
@@ -107,7 +108,7 @@ def main() -> None:
             "rows": rows,
             "loadavg_end": list(os.getloadavg()),
         }
-        out.write_text(json.dumps(record, indent=2) + "\n")
+        write_json(out, record)
         print(out, flush=True)
 
 

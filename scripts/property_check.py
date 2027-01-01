@@ -7,6 +7,7 @@ import pandas as pd
 from molecule_generation import experiment as ex
 from molecule_generation.chem import crippen_logp, parse_molecule, qed_score
 from molecule_generation.data import load_zinc, subset_order
+from molecule_generation.files import write_json
 from molecule_generation.stats import agreement
 
 TOLERANCE = 0.01
@@ -30,7 +31,7 @@ def main() -> None:
         ),
     }
     out = ex.ROOT / "results" / "property_check.json"
-    out.write_text(json.dumps(result, indent=2) + "\n")
+    write_json(out, result)
     print(json.dumps(result, indent=2))
     print(out)
 

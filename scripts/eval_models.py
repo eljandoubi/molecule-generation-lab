@@ -1,7 +1,6 @@
 """E1: sample from every trained model and measure the samples and the likelihood."""
 
 import argparse
-import json
 import os
 import time
 from pathlib import Path
@@ -10,6 +9,7 @@ import numpy as np
 import torch
 
 from molecule_generation import experiment as ex
+from molecule_generation.files import readable, write_json, write_npy
 from molecule_generation.generation import (
     draw_samples,
     nll_draws,
@@ -94,14 +94,14 @@ def main() -> None:
     for representation in ex.REPRESENTATIONS:
         tokens = ex.token_counts(corpus.tensor(representation, "test"))
         tokens_path = nll_dir / f"tokens_{representation}.npy"
-        np.save(tokens_path, tokens.astype(np.int16))
+        write_npy(tokens_path, tokens.astype(np.int16))
         print(tokens_path, flush=True)
     for seed in args.seeds:
         for representation, family in ex.CONFIGS:
             name = f"{ex.config_name(representation, family)}_seed{seed}"
             record_path = out_dir / f"{name}.json"
             nll_path = nll_dir / f"{name}.npy"
-            if record_path.exists() and nll_path.exists():
+            if readable(record_path) and readable(nll_path):
                 print(f"skip {name}", flush=True)
                 continue
             print(f"evaluate {name}", flush=True)
@@ -113,8 +113,8 @@ def main() -> None:
                 seed,
                 args.checkpoints / f"{name}.pt",
             )
-            np.save(nll_path, per_molecule)
-            record_path.write_text(json.dumps(record, indent=2) + "\n")
+            write_npy(nll_path, per_molecule)
+            write_json(record_path, record)
             print(record_path, record["metrics"]["validity"], flush=True)
 
 

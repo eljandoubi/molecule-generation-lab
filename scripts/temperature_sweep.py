@@ -9,6 +9,7 @@ from pathlib import Path
 import torch
 
 from molecule_generation import experiment as ex
+from molecule_generation.files import readable, write_json
 from molecule_generation.generation import draw_samples, strings_of
 from molecule_generation.metrics import sample_metrics
 
@@ -58,7 +59,7 @@ def main() -> None:
         for representation, family in ex.CONFIGS:
             name = f"{ex.config_name(representation, family)}_seed{seed}"
             out = out_dir / f"{name}.json"
-            if out.exists():
+            if readable(out):
                 print(f"skip {name}", flush=True)
                 continue
             e1 = json.loads((ex.ROOT / "results" / "e1" / f"{name}.json").read_text())
@@ -82,7 +83,7 @@ def main() -> None:
                 "rows": rows,
                 "loadavg_end": list(os.getloadavg()),
             }
-            out.write_text(json.dumps(record, indent=2) + "\n")
+            write_json(out, record)
             print(out, flush=True)
 
 

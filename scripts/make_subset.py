@@ -1,6 +1,5 @@
 """Draw the fixed subset from the ZINC250k file and describe it."""
 
-import json
 import os
 import time
 
@@ -20,6 +19,7 @@ from molecule_generation.experiment import (
     SUBSET_SIZES,
     library_versions,
 )
+from molecule_generation.files import write_json
 from molecule_generation.tokenizers import tokenize
 
 
@@ -75,7 +75,7 @@ def main() -> None:
     }
     out = ROOT / "results" / "data_subset.json"
     out.parent.mkdir(exist_ok=True)
-    out.write_text(json.dumps(result, indent=2) + "\n")
+    write_json(out, result)
     print(out)
 
 

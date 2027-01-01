@@ -1,7 +1,6 @@
 """Split the diffusion bound of the test set between real and padding positions."""
 
 import argparse
-import json
 import os
 import time
 from pathlib import Path
@@ -11,6 +10,7 @@ import torch
 
 from molecule_generation import experiment as ex
 from molecule_generation.diffusion import nelbo_parts
+from molecule_generation.files import readable, write_json, write_npy
 from molecule_generation.generation import SAMPLE_CHUNK
 from molecule_generation.tokenizers import PAD_ID
 
@@ -59,7 +59,7 @@ def main() -> None:
         for representation in ex.REPRESENTATIONS:
             name = f"{ex.config_name(representation, 'diffusion')}_seed{seed}"
             record_path, parts_path = out_dir / f"{name}.json", out_dir / f"{name}.npy"
-            if record_path.exists() and parts_path.exists():
+            if readable(record_path) and readable(parts_path):
                 print(f"skip {name}", flush=True)
                 continue
             print(f"split {name}", flush=True)
@@ -81,8 +81,8 @@ def main() -> None:
                 "seconds": time.perf_counter() - started,
                 "loadavg_end": list(os.getloadavg()),
             }
-            np.save(parts_path, parts.numpy().astype(np.float32))
-            record_path.write_text(json.dumps(record, indent=2) + "\n")
+            write_npy(parts_path, parts.numpy().astype(np.float32))
+            write_json(record_path, record)
             print(record_path, record["padding_share"], flush=True)
 
 

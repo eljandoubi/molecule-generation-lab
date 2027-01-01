@@ -6,6 +6,7 @@ import platform
 import torch
 
 from molecule_generation import experiment as ex
+from molecule_generation.files import write_json
 from molecule_generation.generation import nll_draws, summarize_draws
 from molecule_generation.train import fit
 
@@ -89,7 +90,7 @@ def main() -> None:
         "threads": torch.get_num_threads(),
     }
     out = ex.ROOT / "results" / "pilot_lr.json"
-    out.write_text(json.dumps(result, indent=2) + "\n")
+    write_json(out, result)
     print(json.dumps(chosen))
     print(out)
 

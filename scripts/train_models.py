@@ -8,6 +8,7 @@ from pathlib import Path
 import torch
 
 from molecule_generation import experiment as ex
+from molecule_generation.files import atomic, readable, write_json
 from molecule_generation.generation import nll_draws
 from molecule_generation.models import count_parameters
 from molecule_generation.train import fit
@@ -77,15 +78,16 @@ def main() -> None:
         for representation, family in ex.CONFIGS:
             name = run_name(representation, family, seed)
             record, weights = out_dir / f"{name}.json", args.checkpoints / f"{name}.pt"
-            if record.exists() and weights.exists():
+            if readable(record) and readable(weights):
                 print(f"skip {name}", flush=True)
                 continue
             print(f"train {name} lr {chosen[family]}", flush=True)
             model, result = train_one(
                 corpus, representation, family, seed, chosen[family], args.steps
             )
-            torch.save(model.state_dict(), weights)
-            record.write_text(json.dumps(result, indent=2) + "\n")
+            with atomic(weights) as partial:
+                torch.save(model.state_dict(), partial)
+            write_json(record, result)
             print(record, flush=True)
 
 

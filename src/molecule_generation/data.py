@@ -16,6 +16,7 @@ from molecule_generation.chem import (
     selfies_to_smiles,
     smiles_to_selfies,
 )
+from molecule_generation.files import atomic
 from molecule_generation.tokenizers import Vocabulary, tokenize
 
 STAT_KEYS = (
@@ -139,7 +140,9 @@ def write_subset(subset: Subset, path: Path) -> None:
         for entry in getattr(subset, split)
     ]
     path.parent.mkdir(parents=True, exist_ok=True)
-    pd.DataFrame(rows, columns=["split", "smiles", "selfies"]).to_csv(path, index=False)
+    frame = pd.DataFrame(rows, columns=["split", "smiles", "selfies"])
+    with atomic(path) as partial:
+        frame.to_csv(partial, index=False)
 
 
 def read_subset(path: Path) -> Subset:
