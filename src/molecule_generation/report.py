@@ -498,7 +498,6 @@ def table_compute(results: dict) -> str:
                 f"{runs[0]['peak_lr']:g}",
                 cell([r["seconds"] for r in runs], 0),
                 cell([e["sampling_seconds"] for e in evals], 0),
-                f"{max(r['max_rss_mb'] for r in runs):.0f}",
                 " / ".join(
                     mean_text([_logged(r, step) for r in runs], 1)
                     for step in (600, 1200)
@@ -511,14 +510,18 @@ def table_compute(results: dict) -> str:
         "Peak rate",
         "Training s, 1,200 steps",
         "Sampling s, 10,000",
-        "Peak memory MB",
         "Validation NLL at step 600 / 1,200",
     ]
     loads = [r["loadavg_end"][0] for r in results["runs"].values()]
+    training_peak = max(r["max_rss_mb"] for r in results["runs"].values())
+    evaluation_peak = max(e["max_rss_mb"] for e in results["e1"].values())
     caption = (
         "One-minute load average at the end of the training runs: "
         f"{min(loads):.0f} to {max(loads):.0f} on a shared 10-core machine, "
-        "so the timings are rough."
+        "so the timings are rough. Resident memory is read as the peak of a whole "
+        "process, not of one run: the process that trained the twelve runs peaked "
+        f"at {training_peak:,.0f} MB and the process that sampled and scored them "
+        f"at {evaluation_peak:,.0f} MB."
     )
     return table(headers, rows) + "\n\n" + caption
 

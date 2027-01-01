@@ -183,14 +183,14 @@ Four times the steps lowers the NLL or bound of every configuration and leaves t
 
 [table-compute]: # (begin)
 
-| Configuration | Parameters | Peak rate | Training s, 1,200 steps | Sampling s, 10,000 | Peak memory MB | Validation NLL at step 600 / 1,200 |
-| --- | --- | --- | --- | --- | --- | --- |
-| SMILES autoregressive | 458,208 | 0.003 | 130 (22) | 10 (1) | 495 | 36.6 / 31.0 |
-| SMILES diffusion | 458,208 | 0.003 | 118 (35) | 99 (1) | 495 | 69.2 / 58.7 |
-| SELFIES autoregressive | 461,664 | 0.003 | 99 (9) | 12 (2) | 495 | 43.0 / 37.7 |
-| SELFIES diffusion | 461,664 | 0.003 | 111 (10) | 110 (5) | 495 | 84.3 / 72.3 |
+| Configuration | Parameters | Peak rate | Training s, 1,200 steps | Sampling s, 10,000 | Validation NLL at step 600 / 1,200 |
+| --- | --- | --- | --- | --- | --- |
+| SMILES autoregressive | 458,208 | 0.003 | 130 (22) | 10 (1) | 36.6 / 31.0 |
+| SMILES diffusion | 458,208 | 0.003 | 118 (35) | 99 (1) | 69.2 / 58.7 |
+| SELFIES autoregressive | 461,664 | 0.003 | 99 (9) | 12 (2) | 43.0 / 37.7 |
+| SELFIES diffusion | 461,664 | 0.003 | 111 (10) | 110 (5) | 84.3 / 72.3 |
 
-One-minute load average at the end of the training runs: 11 to 77 on a shared 10-core machine, so the timings are rough.
+One-minute load average at the end of the training runs: 11 to 77 on a shared 10-core machine, so the timings are rough. Resident memory is read as the peak of a whole process, not of one run: the process that trained the twelve runs peaked at 495 MB and the process that sampled and scored them at 1,013 MB.
 
 [table-compute-end]: # (end)
 
