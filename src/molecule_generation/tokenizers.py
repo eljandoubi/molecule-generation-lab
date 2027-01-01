@@ -30,6 +30,15 @@ def selfies_tokens(text: str) -> list[str]:
     return list(sf.split_selfies(text))
 
 
+def tokenize(representation: str, text: str) -> list[str]:
+    """Tokens of a string in the named representation, smiles or selfies."""
+    if representation == "smiles":
+        return smiles_tokens(text)
+    if representation == "selfies":
+        return selfies_tokens(text)
+    raise ValueError(f"unknown representation {representation!r}")
+
+
 class Vocabulary:
     """Token to id map with the four special tokens first."""
 
