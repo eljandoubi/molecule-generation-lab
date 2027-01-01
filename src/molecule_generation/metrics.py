@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Collection, Sequence
+from collections.abc import Collection, Iterable, Sequence
 from dataclasses import dataclass
 
 import numpy as np
+from rdkit.Chem import Mol
 from scipy.stats import wasserstein_distance
 
 from molecule_generation.chem import (
@@ -38,9 +39,9 @@ def to_canonical(representation: str, text: str) -> str | None:
     return None if smiles is None else canonical_smiles(smiles)
 
 
-def scaffolds_of(smiles: Collection[str]) -> set[str]:
+def scaffolds_of(mols: Iterable[Mol]) -> set[str]:
     """Bemis-Murcko scaffolds of the molecules that have at least one ring."""
-    found = {murcko_scaffold(parse_molecule(s)) for s in smiles}
+    found = {murcko_scaffold(m) for m in mols}
     found.discard(None)
     return found
 
@@ -50,7 +51,7 @@ def build_reference(train: Sequence[str], test: Sequence[str]) -> Reference:
     test_mols = [parse_molecule(s) for s in test]
     return Reference(
         frozenset(train),
-        frozenset(scaffolds_of(set(train))),
+        frozenset(scaffolds_of(parse_molecule(s) for s in set(train))),
         np.array([crippen_logp(m) for m in test_mols]),
         np.array([qed_score(m) for m in test_mols]),
     )
@@ -93,10 +94,10 @@ def wasserstein_1(generated: np.ndarray, reference: np.ndarray) -> float | None:
 
 
 def scaffold_novelty(
-    distinct: Collection[str], train_scaffolds: Collection[str]
+    mols: Iterable[Mol], train_scaffolds: Collection[str]
 ) -> float | None:
     """Share of the distinct generated scaffolds that no training molecule has."""
-    found = scaffolds_of(distinct)
+    found = scaffolds_of(mols)
     return len(found - set(train_scaffolds)) / len(found) if found else None
 
 
@@ -135,7 +136,7 @@ def sample_metrics(
             "internal_diversity": internal_diversity(bits) if len(bits) else None,
             "w1_logp": wasserstein_1(logp, reference.test_logp),
             "w1_qed": wasserstein_1(qed, reference.test_qed),
-            "scaffold_novelty": scaffold_novelty(distinct, reference.train_scaffolds),
+            "scaffold_novelty": scaffold_novelty(mols, reference.train_scaffolds),
         }
     )
     return result

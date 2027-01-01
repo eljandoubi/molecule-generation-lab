@@ -69,9 +69,11 @@ def test_wasserstein_of_a_shifted_sample_is_the_shift():
 def test_scaffold_novelty_on_a_hand_made_set():
     # Scaffolds: toluene gives benzene, 3-methylpyridine gives pyridine,
     # cyclohexanol gives cyclohexane, ethane has none. Training has benzene only.
-    generated = ["Cc1ccccc1", "Cc1cccnc1", "OC1CCCCC1", "CC"]
+    generated = [
+        parse_molecule(s) for s in ("Cc1ccccc1", "Cc1cccnc1", "OC1CCCCC1", "CC")
+    ]
     assert scaffold_novelty(generated, {"c1ccccc1"}) == pytest.approx(2 / 3)
-    assert scaffold_novelty(["CC"], {"c1ccccc1"}) is None
+    assert scaffold_novelty([parse_molecule("CC")], {"c1ccccc1"}) is None
 
 
 def test_reference_holds_training_sets_and_test_properties():

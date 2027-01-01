@@ -100,7 +100,8 @@ def main() -> None:
         for representation, family in ex.CONFIGS:
             name = f"{ex.config_name(representation, family)}_seed{seed}"
             record_path = out_dir / f"{name}.json"
-            if record_path.exists():
+            nll_path = nll_dir / f"{name}.npy"
+            if record_path.exists() and nll_path.exists():
                 print(f"skip {name}", flush=True)
                 continue
             print(f"evaluate {name}", flush=True)
@@ -112,7 +113,7 @@ def main() -> None:
                 seed,
                 args.checkpoints / f"{name}.pt",
             )
-            np.save(nll_dir / f"{name}.npy", per_molecule)
+            np.save(nll_path, per_molecule)
             record_path.write_text(json.dumps(record, indent=2) + "\n")
             print(record_path, record["metrics"]["validity"], flush=True)
 
