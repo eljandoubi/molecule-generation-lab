@@ -186,11 +186,18 @@ def table_e1(results: dict) -> str:
         "W1 QED",
         "New scaffolds %",
     ]
+    reached = sum(
+        valid >= UNIQUE_K
+        for representation, family in ex.CONFIGS
+        for valid in _metric(results, ex.config_name(representation, family), "valid")
+    )
+    runs = len(ex.CONFIGS) * len(ex.SEEDS)
     caption = (
         "Unique % is the share of distinct molecules among the valid samples, and "
-        "'of N' their mean number over the three seeds: unique@"
-        f"{UNIQUE_K:,} of MOSES asks for {UNIQUE_K:,} valid samples, which no run "
-        "reaches, so the cells rest on different numbers of molecules."
+        "'of N' their mean number over the three seeds. The unique@"
+        f"{UNIQUE_K:,} metric of MOSES asks for {UNIQUE_K:,} valid samples, which "
+        f"{reached} of the {runs} runs reaches, so the cells rest on different "
+        "numbers of molecules."
     )
     return table(headers, rows) + "\n\n" + caption
 

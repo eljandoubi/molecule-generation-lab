@@ -41,7 +41,7 @@ The unit forms of S2 and S3 are tests with the hand calculation written next to 
 | SELFIES autoregressive | 99.99 (0.01) | 99.87 (0.04) of 9,999 | 100.00 (0.00) | 99.86 (0.04) | 0.896 (0.001) | 0.437 (0.147) | 0.150 (0.011) | 95.7 (0.0) |
 | SELFIES diffusion | 99.89 (0.10) | 94.34 (0.32) of 9,989 | 100.00 (0.00) | 94.24 (0.41) | 0.923 (0.002) | 0.884 (0.143) | 0.340 (0.007) | 98.6 (0.1) |
 
-Unique % is the share of distinct molecules among the valid samples, and 'of N' their mean number over the three seeds: unique@10,000 of MOSES asks for 10,000 valid samples, which no run reaches, so the cells rest on different numbers of molecules.
+Unique % is the share of distinct molecules among the valid samples, and 'of N' their mean number over the three seeds. The unique@10,000 metric of MOSES asks for 10,000 valid samples, which 1 of the 12 runs reaches, so the cells rest on different numbers of molecules.
 
 [table-e1-end]: # (end)
 
