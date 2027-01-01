@@ -157,6 +157,23 @@ def test_the_bound_splits_over_the_positions_of_the_sequence():
     assert torch.allclose(parts.sum(dim=0), diffusion.nelbo(TwoTokens(), x, g))
 
 
+def test_several_draws_average_the_estimates_of_one_draw():
+    # Four draws taken from one generator, so the estimate of each sequence is
+    # the mean of the four single-draw estimates that generator gives in a row.
+    x = torch.tensor([[4, 5]]).repeat(64, 1)
+    keep = torch.tensor([[True, False]]).repeat(64, 1)
+    model = TwoTokens()
+    g = torch.Generator().manual_seed(7)
+    parts = diffusion.nelbo_parts(model, x, g, keep, draws=4)
+    g = torch.Generator().manual_seed(7)
+    one_by_one = torch.stack(
+        [diffusion.nelbo_parts(model, x, g, keep) for _ in range(4)]
+    )
+    assert torch.allclose(parts, one_by_one.mean(dim=0), atol=1e-6)
+    g = torch.Generator().manual_seed(7)
+    assert torch.allclose(parts.sum(dim=0), diffusion.nelbo(model, x, g, draws=4))
+
+
 class Probe(nn.Module):
     """Uniform logits; records the share of masked tokens at every call."""
 
