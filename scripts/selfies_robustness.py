@@ -23,6 +23,7 @@ def main() -> None:
             "rdkit": rdkit.__version__,
             "selfies": selfies.__version__,
         },
+        "selfies_semantic_constraints": selfies.get_semantic_constraints(),
     }
     for representation in ex.REPRESENTATIONS:
         itos = corpus.vocabs[representation].itos
