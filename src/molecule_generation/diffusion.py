@@ -52,7 +52,7 @@ def masked_nll(model: nn.Module, x: Tensor, masked: Tensor) -> Tensor:
 def nelbo(
     model: nn.Module, x: Tensor, generator: torch.Generator, draws: int = 1
 ) -> Tensor:
-    """Unbiased per-sequence estimate of Eq. (14) of Sahoo et al., alpha(t) = 1 - t."""
+    """Unbiased per-sequence estimate of Eq. (13) of Sahoo et al., alpha(t) = 1 - t."""
     # The weight alpha'(t) / (1 - alpha(t)) is -1/t and a token is masked with
     # probability t; the importance density of t is divided out.
     total = torch.zeros(x.shape[0])
