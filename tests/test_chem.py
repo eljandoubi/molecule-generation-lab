@@ -16,7 +16,7 @@ def test_parse_molecule_rejects_empty_and_broken_strings():
     assert parse_molecule("C1CC") is None
 
 
-def test_parse_molecule_needs_at_least_one_atom():
+def test_parse_molecule_needs_at_least_one_atom(monkeypatch):
     # RDKit accepts the empty string as a zero-atom molecule; it is not valid here.
     # It is the only zero-atom case found: a space, a dot, brackets and a lone
     # hydrogen either fail to parse or keep their atom, so the count is a guard.
@@ -27,6 +27,10 @@ def test_parse_molecule_needs_at_least_one_atom():
         assert parse_molecule(text) is None
     assert Chem.MolFromSmiles("[H][H]").GetNumAtoms() == 2
     assert parse_molecule("CC").GetNumAtoms() == 2
+    # The guard on a non-empty string, which no reachable input reaches: a parser
+    # that returns a molecule without atoms.
+    monkeypatch.setattr(Chem, "MolFromSmiles", lambda text: Chem.Mol())
+    assert parse_molecule("CC") is None
 
 
 def test_parse_molecule_rejects_a_valence_violation():
