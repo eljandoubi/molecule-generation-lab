@@ -7,6 +7,7 @@ from molecule_generation.report import (
     cell,
     mean_text,
     nll_statistics,
+    padding_statistics,
     seed_differences,
     splice,
     table,
@@ -64,6 +65,30 @@ def test_the_gap_per_token_is_the_summed_gap_over_the_summed_tokens():
     # A resample of three molecules has a ratio of k / (tokens drawn): between
     # 3 / 45 and 3 / 15, so the interval stays inside [0.0667, 0.2] and above 0.
     assert 3 / 45 - 1e-9 <= low <= 0.1 <= high <= 3 / 15 + 1e-9
+
+
+def _fake_padding_results():
+    results = {"tokens": {"smiles": np.array([5, 10, 15])}, "nll": {}, "padding": {}}
+    for seed in ex.SEEDS:
+        results["nll"]["smiles-ar", seed] = np.array([8.0, 16.0, 24.0])
+        results["padding"]["smiles-diffusion", seed] = np.array(
+            [[10.0, 20.0, 30.0], [2.0, 4.0, 6.0]]
+        )
+    return results
+
+
+def test_the_padding_share_and_the_gap_over_the_real_positions():
+    stats = padding_statistics(_fake_padding_results(), "smiles")
+    # The molecules have 5, 10 and 15 tokens, so 52, 47 and 42 padded positions.
+    assert stats["padded_positions"] == pytest.approx(47.0)
+    # Real positions cost 60 nats in all and padding 12: a share of 12 / 72 of the
+    # bound, 12 / 141 per padded position and 60 / 30 per token.
+    assert stats["share"] == pytest.approx(1 / 6)
+    assert stats["per_padded_position"] == pytest.approx(12 / 141)
+    assert stats["real_per_token"] == pytest.approx(2.0)
+    # The exact values are 8, 16 and 24 nats, so the real positions of the bound
+    # are 12 nats above them over the 30 tokens.
+    assert stats["gap"] == pytest.approx(0.4)
 
 
 def _temperature_results(cold, hot):

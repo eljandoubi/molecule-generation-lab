@@ -1,0 +1,23 @@
+{
+  "configuration": "smiles-diffusion",
+  "representation": "smiles",
+  "seed": 2,
+  "molecules": 5000,
+  "draws": 8,
+  "positions": 57,
+  "tokens_per_molecule": 38.75,
+  "padded_positions_per_molecule": 18.25,
+  "bound_per_molecule": 58.24872589111328,
+  "real_per_molecule": 57.16545104980469,
+  "padding_per_molecule": 1.0832750797271729,
+  "padding_share": 0.018597403541207314,
+  "real_per_token": 1.4752374193548388,
+  "padding_per_padded_position": 0.05935753959760274,
+  "largest_difference_to_e1": 3.0517578125e-05,
+  "seconds": 6.918239749997156,
+  "loadavg_end": [
+    6.66064453125,
+    6.958984375,
+    6.64990234375
+  ]
+}

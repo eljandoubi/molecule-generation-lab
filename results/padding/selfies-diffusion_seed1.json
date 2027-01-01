@@ -1,0 +1,23 @@
+{
+  "configuration": "selfies-diffusion",
+  "representation": "selfies",
+  "seed": 1,
+  "molecules": 5000,
+  "draws": 8,
+  "positions": 57,
+  "tokens_per_molecule": 37.8546,
+  "padded_positions_per_molecule": 19.1454,
+  "bound_per_molecule": 71.07023620605469,
+  "real_per_molecule": 69.84197235107422,
+  "padding_per_molecule": 1.2282723188400269,
+  "padding_share": 0.0172825139015913,
+  "real_per_token": 1.8450061221093341,
+  "padding_per_padded_position": 0.06415495958722461,
+  "largest_difference_to_e1": 3.0517578125e-05,
+  "seconds": 6.22786379099125,
+  "loadavg_end": [
+    6.54443359375,
+    6.94189453125,
+    6.64208984375
+  ]
+}

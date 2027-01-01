@@ -37,11 +37,16 @@ def sample_time(n: int, generator: torch.Generator) -> tuple[Tensor, Tensor]:
     return t, density
 
 
-def masked_nll(model: nn.Module, x: Tensor, masked: Tensor) -> Tensor:
-    """Sum over the masked positions of minus the log-probability of the true token."""
+def masked_token_nll(model: nn.Module, x: Tensor, masked: Tensor) -> Tensor:
+    """Minus the log-probability of the true token at each masked position, else 0."""
     z = torch.where(masked, MASK_ID, x)
     logp = log_probs(model(z)).gather(-1, x.unsqueeze(-1)).squeeze(-1)
-    return -torch.where(masked, logp, 0.0).sum(dim=1)
+    return -torch.where(masked, logp, 0.0)
+
+
+def masked_nll(model: nn.Module, x: Tensor, masked: Tensor) -> Tensor:
+    """Sum over the masked positions of minus the log-probability of the true token."""
+    return masked_token_nll(model, x, masked).sum(dim=1)
 
 
 def nelbo(
@@ -56,6 +61,25 @@ def nelbo(
         masked = torch.rand(x.shape, generator=generator) < t[:, None]
         total += masked_nll(model, x, masked) / (t * density)
     return total / draws
+
+
+def nelbo_parts(
+    model: nn.Module,
+    x: Tensor,
+    generator: torch.Generator,
+    keep: Tensor,
+    draws: int = 1,
+) -> Tensor:
+    """The bound of nelbo in two rows: the positions of keep, then the others."""
+    parts = torch.zeros(2, x.shape[0])
+    for _ in range(draws):
+        t, density = sample_time(x.shape[0], generator)
+        masked = torch.rand(x.shape, generator=generator) < t[:, None]
+        token_nll = masked_token_nll(model, x, masked)
+        weight = t * density
+        parts[0] += torch.where(keep, token_nll, 0.0).sum(dim=1) / weight
+        parts[1] += torch.where(keep, 0.0, token_nll).sum(dim=1) / weight
+    return parts / draws
 
 
 def loss(model: nn.Module, x: Tensor, generator: torch.Generator) -> Tensor:

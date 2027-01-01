@@ -36,6 +36,7 @@ def load_results(root: Path = RESULTS) -> dict:
         "e1": {},
         "temperature": {},
         "nll": {},
+        "padding": {},
         "steps": {},
         "budget": {},
         "tokens": {},
@@ -53,6 +54,10 @@ def load_results(root: Path = RESULTS) -> dict:
     for representation in ex.REPRESENTATIONS:
         path = root / "nll" / f"tokens_{representation}.npy"
         results["tokens"][representation] = np.load(path)
+        name = ex.config_name(representation, "diffusion")
+        for seed in ex.SEEDS:
+            parts = root / "padding" / f"{name}_seed{seed}.npy"
+            results["padding"][name, seed] = np.load(parts)
     for seed in ex.SEEDS:
         results["steps"][seed] = _read(root / "steps" / f"seed{seed}.json")
     for representation, family in ex.CONFIGS:
@@ -253,6 +258,52 @@ def table_nll_molecule(results: dict) -> str:
         "Autoregressive NLL, nats per molecule",
         "Diffusion bound, nats per molecule",
         "Monte Carlo SE of the bound",
+    ]
+    return table(headers, rows)
+
+
+def padding_statistics(results: dict, representation: str) -> dict:
+    """The bound of one representation split between real and padding positions."""
+    name = ex.config_name(representation, "diffusion")
+    ar = ex.config_name(representation, "autoregressive")
+    tokens = results["tokens"][representation].astype(float)
+    padded = ex.LENGTH - tokens
+    parts = np.mean([results["padding"][name, s] for s in ex.SEEDS], axis=0)
+    real, padding = parts[0].astype(float), parts[1].astype(float)
+    ar_vectors = [results["nll"][ar, s].astype(float) for s in ex.SEEDS]
+    gap = real - np.mean(ar_vectors, axis=0)
+    return {
+        "padded_positions": float(padded.mean()),
+        "share": float(padding.sum() / (real + padding).sum()),
+        "per_padded_position": float(padding.sum() / padded.sum()),
+        "real_per_token": float(real.sum() / tokens.sum()),
+        "gap": float(gap.sum() / tokens.sum()),
+        "interval": bootstrap_ratio_ci(gap, tokens, ex.BOOTSTRAPS, ex.STATS_SEED),
+    }
+
+
+def table_padding(results: dict) -> str:
+    rows = []
+    for representation in ex.REPRESENTATIONS:
+        s = padding_statistics(results, representation)
+        low, high = s["interval"]
+        rows.append(
+            [
+                NAMES[representation],
+                f"{s['padded_positions']:.1f}",
+                f"{100 * s['share']:.1f}",
+                f"{s['per_padded_position']:.3f}",
+                f"{s['real_per_token']:.3f}",
+                f"{s['gap']:+.3f} [{low:+.3f}, {high:+.3f}]",
+            ]
+        )
+    headers = [
+        "Representation",
+        "Padded positions per molecule",
+        "Padding share of the bound %",
+        "Bound per padded position",
+        "Bound per token, real positions only",
+        "Gap over the real positions [95% interval]",
     ]
     return table(headers, rows)
 
@@ -625,6 +676,7 @@ TABLES = {
     "e1": table_e1,
     "nll": table_nll,
     "nll_molecule": table_nll_molecule,
+    "padding": table_padding,
     "robustness": table_robustness,
     "temperature": table_temperature,
     "steps": table_steps,

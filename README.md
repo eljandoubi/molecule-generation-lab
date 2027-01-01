@@ -86,7 +86,20 @@ Test set of 5,000 molecules. Per token means per predicted token, the tokens of 
 
 S2 holds in its experimental form. The bound is above the exact autoregressive likelihood in both representations, by 0.709 nats per token for SMILES and 0.920 for SELFIES, and the gap is positive in every seed. The Monte Carlo error of the bound (0.210 and 0.206 nats per molecule) is small next to these gaps. This compares two different models. It does not show that the bound is above the diffusion model's own likelihood, which cannot be computed here; the unit tests above check that on cases small enough to count.
 
-The gaps are larger than in the source. Sahoo et al. give the bound and the autoregressive baseline as perplexities: 27.04 against 22.32 on LM1B and 23.21 against 17.54 on OpenWebText. The log of each ratio is a gap of 0.192 and 0.280 nats per token (derived here, the paper does not print them). The gaps measured here are several times larger. This experiment cannot say why. A gap holds the looseness of the bound, the weaker fit of a diffusion model after 1,200 steps, and the cost of the padding positions that the autoregressive likelihood does not predict. Read a gap only inside a representation, because SMILES and SELFIES models give probability to different strings.
+The diffusion model predicts every position of the padded sequence while the autoregressive likelihood predicts the tokens and the end token only, so part of the bound pays for padding. Each position carries its own term of the sum, so the same draws split the bound exactly: `scripts/padding_split.py` recomputes it with the models, molecules, seeds and draws of the table above and writes the two parts. Their sum is compared with the bound stored for each test molecule, and the largest difference is in `results/padding/*.json`.
+
+[table-padding]: # (begin)
+
+| Representation | Padded positions per molecule | Padding share of the bound % | Bound per padded position | Bound per token, real positions only | Gap over the real positions [95% interval] |
+| --- | --- | --- | --- | --- | --- |
+| SMILES | 18.2 | 1.9 | 0.062 | 1.477 | +0.680 [+0.673, +0.687] |
+| SELFIES | 19.1 | 1.6 | 0.061 | 1.888 | +0.889 [+0.881, +0.897] |
+
+[table-padding-end]: # (end)
+
+Padding is cheap for the model: 0.062 nats per padded position for SMILES and 0.061 for SELFIES, against 1.477 and 1.888 per real position, which is 1.9 % and 1.6 % of the bound. Over the real positions alone the gap is +0.680 for SMILES and +0.889 for SELFIES.
+
+The gaps are larger than in the source, with or without the padding. Sahoo et al. give the bound and the autoregressive baseline as perplexities: 27.04 against 22.32 on LM1B and 23.21 against 17.54 on OpenWebText. The log of each ratio is a gap of 0.192 and 0.280 nats per token (derived here, the paper does not print them), and those models predict no padding. The gaps over the real positions measured here are between three and four times as large, so padding accounts for little of the difference. This experiment cannot say what does: a gap holds the looseness of the bound and the weaker fit of a diffusion model after 1,200 steps. Read a gap only inside a representation, because SMILES and SELFIES models give probability to different strings.
 
 ### S1: random strings and the samples of the trained models
 
@@ -286,6 +299,7 @@ Entries 1 to 5 were written while the twelve models were training. Before them, 
 4. With three seeds, a percentile bootstrap of a mean of three paired differences gives the range of the three values (the chance that a resample repeats the smallest value three times is 1/27, above 2.5 percent). The per-seed differences are listed with every such interval.
 5. Two details the text above leaves open. The standard deviation over seeds divides by n - 1. Weight decay applies to weight matrices and embeddings but not to biases or normalization parameters.
 6. Added after the probes described above and the first E1 results had shown almost no valid sample from SMILES diffusion: the exploratory budget check of the results section, one seed and four times the steps. It was queued in one job with the temperature and E2 runs, before their numbers existed. It is not part of the protocol above, it cannot change a verdict, and it is reported apart.
+7. Added after every number above had been read: the split of the diffusion bound between the real and the padded positions, in the S2 section. It is a decomposition of the bound already reported, from the same models, molecules, seeds and draws, so it changes no verdict; it was added because the comparison with the source gaps is only fair on the positions the autoregressive model also predicts.
 
 ## Limits
 
@@ -293,7 +307,7 @@ Entries 1 to 5 were written while the twelve models were training. Before them, 
 - Equal steps, not equal quality. All configurations get the same number of optimizer steps, so every comparison is specific to this budget. The budget check (one seed, four times the steps) raised the validity of SMILES autoregressive from 54.65 % to 85.70 % and shrank the gaps of S2, so a longer run changes the size of the differences; it left the order of E1 unchanged.
 - Three seeds. A standard deviation over three values is rough, and the bootstrap interval of three paired differences is their range. The bootstrap over test molecules covers the variation of the test set only, not the variation of training.
 - Tuning. The learning rate comes from a 300-step pilot on SMILES with two values per family, and the SELFIES runs use the SMILES choice, so the best rate at 1,200 steps may differ. The number of sampling steps, 32, is not tuned, and E2 covers SELFIES diffusion only.
-- Likelihoods across representations. SMILES and SELFIES models assign probabilities to different strings, so their NLL values are not comparable with each other. Only the gap between the bound and the exact value inside one representation is read. The diffusion bound also covers the padding positions, which the autoregressive likelihood does not need to predict.
+- Likelihoods across representations. SMILES and SELFIES models assign probabilities to different strings, so their NLL values are not comparable with each other. Only the gap between the bound and the exact value inside one representation is read. The diffusion bound also covers the padding positions, which the autoregressive likelihood does not need to predict: 1.9 % of the bound for SMILES and 1.6 % for SELFIES, reported apart in the S2 section.
 - Few and filtered samples. SMILES diffusion has 197 valid samples in 30,000, so its uniqueness, IntDiv, W1 and scaffold values are not reliable. W1 is computed on the valid samples only, so a representation with lower validity is scored on a filtered sample.
 - Definitions. New means not in the 50,000 training molecules, so a molecule from the rest of the ZINC250k file counts as new. Properties are recomputed with the installed RDKit because the qed column of the file does not match it (see the table above). Scaffold novelty is the share of distinct generated scaffolds that no training molecule has; it is not the Scaf metric of MOSES, and it counts molecules with one ring where the MOSES code (`compute_scaffold`) asks for at least two.
 - S1 and S3. The 35 empty SELFIES samples count as failures of S1, as the protocol says, and the files do not tell a sample with no token from tokens without an atom. The temperature hypothesis is a hypothesis of this repository; the parts of the MOSES paper read here do not state it.
@@ -326,6 +340,7 @@ python scripts/property_check.py
 python scripts/pilot_lr.py            # the peak learning rates
 python scripts/train_models.py        # 12 runs, resumable, weights in checkpoints/
 python scripts/eval_models.py         # E1 and the likelihoods
+python scripts/padding_split.py       # the padding share of the bound
 python scripts/temperature_sweep.py   # S3
 python scripts/steps_sweep.py         # E2
 python scripts/budget_check.py        # exploratory, see the budget check

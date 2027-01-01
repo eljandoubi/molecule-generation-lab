@@ -135,6 +135,28 @@ def test_two_token_bound_is_above_the_exact_likelihood_and_the_estimator_finds_i
     assert standard_error < 0.01
 
 
+def test_the_bound_splits_over_the_positions_of_the_sequence():
+    # Same integral as the two-token case, position by position: position 1 costs
+    # 1/2 * (-ln Q1[mask][4] - ln Q1[5][4]) = 1/2 * (-ln 0.6 - ln 0.2) and
+    # position 2 costs 1/2 * (-ln Q2[mask][5] - ln Q2[4][5]) = 1/2 * (-ln 0.5 - ln 0.1).
+    first = 0.5 * (-math.log(0.6) - math.log(0.2))
+    second = 0.5 * (-math.log(0.5) - math.log(0.1))
+    assert first == pytest.approx(1.060132, abs=1e-6)
+    assert second == pytest.approx(1.497866, abs=1e-6)
+    assert first + second == pytest.approx(2.557998, abs=1e-6)
+    x = torch.tensor([[4, 5]]).repeat(300_000, 1)
+    keep = torch.tensor([[True, False]]).repeat(300_000, 1)
+    g = torch.Generator().manual_seed(2)
+    parts = diffusion.nelbo_parts(TwoTokens(), x, g, keep)
+    for estimates, expected in zip(parts, (first, second), strict=True):
+        standard_error = estimates.std().item() / math.sqrt(len(estimates))
+        assert abs(estimates.mean().item() - expected) < 4 * standard_error
+        assert standard_error < 0.01
+    # The same draws as nelbo, so the two rows add up to it sequence by sequence.
+    g = torch.Generator().manual_seed(2)
+    assert torch.allclose(parts.sum(dim=0), diffusion.nelbo(TwoTokens(), x, g))
+
+
 class Probe(nn.Module):
     """Uniform logits; records the share of masked tokens at every call."""
 
