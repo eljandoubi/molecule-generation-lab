@@ -10,7 +10,17 @@
     {
       "family": "autoregressive",
       "network_calls": 57,
-      "seconds_for_2000": 1.997133875003783,
+      "calls_per_chunk": [
+        55,
+        57,
+        56,
+        57,
+        57,
+        57,
+        57,
+        57
+      ],
+      "seconds_for_2000": 1.0218538329936564,
       "metrics": {
         "samples": 2000,
         "valid": 2000,
@@ -30,7 +40,8 @@
     {
       "family": "diffusion",
       "network_calls": 8,
-      "seconds_for_2000": 4.2908099579799455,
+      "calls_per_chunk": null,
+      "seconds_for_2000": 4.227079790987773,
       "metrics": {
         "samples": 2000,
         "valid": 1997,
@@ -50,7 +61,8 @@
     {
       "family": "diffusion",
       "network_calls": 16,
-      "seconds_for_2000": 9.867182165995473,
+      "calls_per_chunk": null,
+      "seconds_for_2000": 6.5961617910070345,
       "metrics": {
         "samples": 2000,
         "valid": 1997,
@@ -70,7 +82,8 @@
     {
       "family": "diffusion",
       "network_calls": 32,
-      "seconds_for_2000": 21.693936333002057,
+      "calls_per_chunk": null,
+      "seconds_for_2000": 13.653753416991094,
       "metrics": {
         "samples": 2000,
         "valid": 1998,
@@ -90,7 +103,8 @@
     {
       "family": "diffusion",
       "network_calls": 64,
-      "seconds_for_2000": 38.84310387499863,
+      "calls_per_chunk": null,
+      "seconds_for_2000": 30.467990124976495,
       "metrics": {
         "samples": 2000,
         "valid": 1994,
@@ -110,7 +124,8 @@
     {
       "family": "diffusion",
       "network_calls": 128,
-      "seconds_for_2000": 72.36514120799256,
+      "calls_per_chunk": null,
+      "seconds_for_2000": 57.17340862500714,
       "metrics": {
         "samples": 2000,
         "valid": 1997,
@@ -129,8 +144,8 @@
     }
   ],
   "loadavg_end": [
-    7.5205078125,
-    7.70751953125,
-    9.1748046875
+    6.16650390625,
+    5.86181640625,
+    6.14501953125
   ]
 }

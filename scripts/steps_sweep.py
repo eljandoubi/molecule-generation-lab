@@ -9,7 +9,11 @@ from pathlib import Path
 import torch
 
 from molecule_generation import experiment as ex
-from molecule_generation.generation import draw_samples, strings_of
+from molecule_generation.generation import (
+    autoregressive_calls,
+    draw_samples,
+    strings_of,
+)
 from molecule_generation.metrics import sample_metrics
 from molecule_generation.stats import mean_std
 
@@ -45,7 +49,8 @@ def timed_metrics(corpus, reference, representation, family, model, seed, steps)
     metrics = sample_metrics(
         texts, representation, reference, diversity_n=ex.DIVERSITY_SAMPLES, seed=seed
     )
-    return metrics, seconds
+    calls = autoregressive_calls(samples) if family == "autoregressive" else None
+    return metrics, seconds, calls
 
 
 def main() -> None:
@@ -78,7 +83,7 @@ def main() -> None:
             reference_run = e1_record(ex.config_name(representation, family), seed)
             for steps in counts:
                 print(f"seed {seed} {family} steps {steps}", flush=True)
-                metrics, seconds = timed_metrics(
+                metrics, seconds, calls = timed_metrics(
                     corpus, reference, representation, family, model, seed, steps
                 )
                 same_as_e1 = None
@@ -88,6 +93,7 @@ def main() -> None:
                     {
                         "family": family,
                         "network_calls": ex.LENGTH if steps is None else steps,
+                        "calls_per_chunk": calls,
                         "seconds_for_2000": seconds,
                         "metrics": metrics,
                         "same_as_e1_first_2000": same_as_e1,

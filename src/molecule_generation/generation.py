@@ -6,7 +6,7 @@ import torch
 from torch import Tensor, nn
 
 from molecule_generation import autoregressive, diffusion
-from molecule_generation.tokenizers import Vocabulary
+from molecule_generation.tokenizers import PAD_ID, Vocabulary
 
 SAMPLE_CHUNK = 250
 
@@ -48,6 +48,12 @@ def summarize_draws(estimates: Tensor) -> tuple[Tensor, float]:
 def strings_of(samples: Tensor, vocab: Vocabulary) -> list[str]:
     """The string of each sample: its tokens before the first end or padding token."""
     return ["".join(vocab.decode(row)) for row in samples.tolist()]
+
+
+def autoregressive_calls(samples: Tensor, chunk: int = SAMPLE_CHUNK) -> list[int]:
+    """Network calls each chunk took: the sampler stops at its longest sequence."""
+    lengths = (samples != PAD_ID).sum(dim=1)
+    return [int(lengths[i : i + chunk].max()) for i in range(0, len(samples), chunk)]
 
 
 def draw_samples(

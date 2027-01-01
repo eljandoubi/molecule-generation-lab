@@ -1,8 +1,10 @@
 import pytest
 import torch
+from torch import nn
 
 from molecule_generation import autoregressive
 from molecule_generation.generation import (
+    autoregressive_calls,
     draw_samples,
     nll_draws,
     strings_of,
@@ -89,6 +91,43 @@ def test_summary_of_draws_matches_a_hand_calculation():
 def test_summary_of_a_single_exact_row_has_no_error():
     mean, standard_error = summarize_draws(torch.tensor([[1.0, 2.0]]))
     assert mean.tolist() == [1.0, 2.0] and standard_error == 0.0
+
+
+def test_call_count_of_a_chunk_is_the_length_of_its_longest_sequence():
+    # Chunks of two: four positions then three, counting the end token.
+    samples = torch.tensor([[4, 2, 0, 0], [4, 5, 6, 2], [4, 4, 2, 0], [4, 2, 0, 0]])
+    assert autoregressive_calls(samples, chunk=2) == [4, 3]
+    assert autoregressive_calls(samples, chunk=4) == [4]
+
+
+class Counting(nn.Module):
+    """A model that counts the steps the sampler asks it for."""
+
+    def __init__(self, model):
+        super().__init__()
+        self.model = model
+        self.calls = 0
+
+    def step(self, ids, past=None, start=0):
+        self.calls += 1
+        return self.model.step(ids, past, start)
+
+
+def test_the_counted_calls_are_the_calls_the_sampler_makes():
+    model = Counting(_model("autoregressive"))
+    samples = draw_samples(
+        "autoregressive",
+        model,
+        6,
+        LENGTH,
+        steps=None,
+        temperature=1.0,
+        seed=3,
+        chunk=2,
+    )
+    counts = autoregressive_calls(samples, chunk=2)
+    assert len(counts) == 3 and max(counts) <= LENGTH
+    assert sum(counts) == model.calls
 
 
 def test_strings_of_stop_at_the_first_end_or_padding_token():

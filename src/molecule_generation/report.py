@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 
 from molecule_generation import experiment as ex
+from molecule_generation.generation import SAMPLE_CHUNK
 from molecule_generation.stats import bootstrap_mean_ci, bootstrap_ratio_ci, mean_std
 
 RESULTS = ex.ROOT / "results"
@@ -342,10 +343,11 @@ def table_steps(results: dict) -> str:
         ]
         metrics = [e["metrics"] for e in entries]
         name = "autoregressive" if family == "autoregressive" else "diffusion"
+        measured = [c for e in entries for c in e["calls_per_chunk"] or []]
         rows.append(
             [
                 name,
-                str(calls),
+                f"{np.mean(measured):.1f}" if measured else str(calls),
                 cell([m["validity"] for m in metrics], 2, 100),
                 cell([m["novelty"] for m in metrics], 2, 100),
                 cell([m["valid_distinct_new"] for m in metrics], 2, 100),
@@ -370,11 +372,16 @@ def table_steps(results: dict) -> str:
         "W1 QED",
         "Seconds per 1,000",
     ]
+    loads = [results["steps"][seed]["loadavg_end"][0] for seed in ex.SEEDS]
     caption = (
         f"Representation: {NAMES[first['representation']]}, 2,000 samples per seed. "
+        "The diffusion counts are exact; the autoregressive sampler stops a chunk of "
+        f"{SAMPLE_CHUNK} when every sequence in it has ended, so its count is the "
+        "mean over the chunks of the three seeds. "
         "The autoregressive samples and the 32-step diffusion samples were drawn a "
         f"second time here and matched the first 2,000 samples of E1 in {sum(same)} "
-        f"of {len(same)} runs."
+        f"of {len(same)} runs. One-minute load average at the end of these runs: "
+        f"{min(loads):.1f} to {max(loads):.1f}."
     )
     return table(headers, rows) + "\n\n" + caption
 

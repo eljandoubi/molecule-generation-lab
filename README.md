@@ -130,20 +130,20 @@ The hypothesis does not hold for any configuration. Validity does fall with temp
 
 | Sampler | Network calls | Valid % | Novel % | Valid, distinct, new % | W1 logP | W1 QED | Seconds per 1,000 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| autoregressive | 57 | 99.98 (0.03) | 100.00 (0.00) | 99.95 (0.05) | 0.442 (0.170) | 0.151 (0.012) | 1.0 (0.1) |
-| diffusion | 8 | 99.93 (0.08) | 100.00 (0.00) | 97.02 (0.85) | 0.885 (0.134) | 0.346 (0.012) | 2.3 (0.2) |
-| diffusion | 16 | 99.92 (0.06) | 100.00 (0.00) | 96.85 (0.79) | 0.891 (0.100) | 0.341 (0.002) | 4.6 (0.3) |
-| diffusion | 32 | 99.92 (0.03) | 100.00 (0.00) | 96.90 (0.48) | 0.909 (0.140) | 0.341 (0.008) | 9.5 (1.2) |
-| diffusion | 64 | 99.90 (0.17) | 100.00 (0.00) | 96.97 (0.51) | 0.900 (0.130) | 0.339 (0.009) | 19.6 (0.3) |
-| diffusion | 128 | 99.93 (0.08) | 100.00 (0.00) | 97.08 (0.55) | 0.891 (0.095) | 0.342 (0.009) | 38.9 (3.1) |
+| autoregressive | 56.8 | 99.98 (0.03) | 100.00 (0.00) | 99.95 (0.05) | 0.442 (0.170) | 0.151 (0.012) | 0.6 (0.2) |
+| diffusion | 8 | 99.93 (0.08) | 100.00 (0.00) | 97.02 (0.85) | 0.885 (0.134) | 0.346 (0.012) | 1.8 (0.3) |
+| diffusion | 16 | 99.92 (0.06) | 100.00 (0.00) | 96.85 (0.79) | 0.891 (0.100) | 0.341 (0.002) | 3.4 (0.2) |
+| diffusion | 32 | 99.92 (0.03) | 100.00 (0.00) | 96.90 (0.48) | 0.909 (0.140) | 0.341 (0.008) | 6.8 (0.3) |
+| diffusion | 64 | 99.90 (0.17) | 100.00 (0.00) | 96.97 (0.51) | 0.900 (0.130) | 0.339 (0.009) | 14.7 (1.2) |
+| diffusion | 128 | 99.93 (0.08) | 100.00 (0.00) | 97.08 (0.55) | 0.891 (0.095) | 0.342 (0.009) | 27.6 (1.1) |
 
-Representation: SELFIES, 2,000 samples per seed. The autoregressive samples and the 32-step diffusion samples were drawn a second time here and matched the first 2,000 samples of E1 in 6 of 6 runs.
+Representation: SELFIES, 2,000 samples per seed. The diffusion counts are exact; the autoregressive sampler stops a chunk of 250 when every sequence in it has ended, so its count is the mean over the chunks of the three seeds. The autoregressive samples and the 32-step diffusion samples were drawn a second time here and matched the first 2,000 samples of E1 in 6 of 6 runs. One-minute load average at the end of these runs: 4.9 to 6.2.
 
 [table-steps-end]: # (end)
 
 ![Sample quality against the number of network calls](results/figures/steps.png)
 
-More network calls buy nothing measurable at this scale. From 8 to 128 calls the share of valid, distinct, new samples stays between 96.85 % and 97.08 %, and W1 of logP between 0.885 and 0.909. Both move less than the spread over seeds (0.095 to 0.140 for W1 of logP). The time per 1,000 samples grows from 2.3 s to 38.9 s. The autoregressive model is at least as good on every column and faster than the 8-call sampler: 99.95 % valid, distinct, new, W1 of logP 0.442, 1.0 s per 1,000 samples. Its 57 calls are single-token calls on a cache, so a call there costs less than a full-sequence call of the diffusion sampler. The quality of the diffusion samples is set by the trained denoiser, not by the number of calls. E2 ran for SELFIES diffusion only, the configuration the E1 rule selects, so nothing here says whether more calls help SMILES diffusion.
+More network calls buy nothing measurable at this scale. From 8 to 128 calls the share of valid, distinct, new samples stays between 96.85 % and 97.08 %, and W1 of logP between 0.885 and 0.909. Both move less than the spread over seeds (0.095 to 0.140 for W1 of logP). The time per 1,000 samples grows from 1.8 s to 27.6 s. The autoregressive model is at least as good on every column and faster than the 8-call sampler: 99.95 % valid, distinct, new, W1 of logP 0.442, 0.6 s per 1,000 samples. Its calls are single-token calls on a cache, so a call there costs less than a full-sequence call of the diffusion sampler. It stops a chunk of 250 when every sequence in it has ended, which almost never happens early: the measured mean is 56.8 calls of the 57 positions. The quality of the diffusion samples is set by the trained denoiser, not by the number of calls. E2 ran for SELFIES diffusion only, the configuration the E1 rule selects, so nothing here says whether more calls help SMILES diffusion.
 
 ### Exploratory budget check
 
