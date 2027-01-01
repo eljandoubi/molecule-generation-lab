@@ -1,0 +1,56 @@
+{
+  "seed": 0,
+  "token_cap": 56,
+  "rows_in_file": 249455,
+  "sizes": {
+    "train": 50000,
+    "val": 5000,
+    "test": 5000
+  },
+  "counts": {
+    "processed": 61542,
+    "failed": 0,
+    "long_smiles": 1396,
+    "long_selfies": 1086,
+    "long_union": 1537,
+    "duplicate": 0,
+    "unseen_token": 5,
+    "kept": 60000
+  },
+  "share_dropped_of_processed": {
+    "smiles": 0.02268,
+    "selfies": 0.01765,
+    "either": 0.02497
+  },
+  "vocabulary_size": {
+    "smiles": 54,
+    "selfies": 90
+  },
+  "train_token_lengths": {
+    "smiles": {
+      "mean": 37.78,
+      "p50": 38,
+      "p95": 51,
+      "max": 56
+    },
+    "selfies": {
+      "mean": 36.9,
+      "p50": 37,
+      "p95": 50,
+      "max": 56
+    }
+  },
+  "seconds": 79,
+  "loadavg": [
+    18.56982421875,
+    17.28271484375,
+    22.8271484375
+  ],
+  "versions": {
+    "python": "3.12.13",
+    "numpy": "2.5.5",
+    "rdkit": "2026.09.3",
+    "selfies": "2.1.1",
+    "torch": "2.16.0"
+  }
+}
