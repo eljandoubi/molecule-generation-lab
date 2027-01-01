@@ -1,5 +1,6 @@
 import numpy as np
 import torch
+from torch import nn
 
 from molecule_generation.data import Subset, process_row, write_subset
 from molecule_generation.experiment import (
@@ -13,7 +14,7 @@ from molecule_generation.experiment import (
     token_counts,
 )
 from molecule_generation.models import count_parameters
-from molecule_generation.train import batch_indices
+from molecule_generation.train import batch_indices, fit
 
 SMILES = ["CCO", "c1ccccc1", "CC(=O)O", "CCN", "CCC", "CCCC", "C1CC1", "CCCO"]
 
@@ -60,6 +61,44 @@ def test_the_two_representations_of_a_seed_train_on_the_same_rows(tmp_path):
         selfies_tokens = corpus.vocabs["selfies"].decode(selfies[row].tolist())
         assert "".join(smiles_tokens) == entry.smiles
         assert "".join(selfies_tokens) == entry.selfies
+
+
+def _rows_seen_by_a_run(corpus, representation, steps, batch_size, seed):
+    """The row numbers the training loop feeds to the loss, step by step."""
+    data = corpus.tensor(representation, "train")
+    numbers = {tuple(row.tolist()): i for i, row in enumerate(data)}
+    assert len(numbers) == len(data)
+    seen = []
+
+    def record(model, batch, generator):
+        seen.append([numbers[tuple(row.tolist())] for row in batch])
+        return model(batch).sum()
+
+    model = nn.Embedding(int(data.max()) + 1, 2)
+    fit(
+        model,
+        record,
+        data,
+        steps=steps,
+        batch_size=batch_size,
+        seed=seed,
+        peak_lr=1e-3,
+    )
+    return seen
+
+
+def test_a_run_of_a_seed_trains_on_the_same_molecules_in_both_representations(tmp_path):
+    _write_subset(tmp_path / "subset.csv")
+    corpus = load_corpus(tmp_path / "subset.csv")
+    assert not torch.equal(
+        corpus.tensor("smiles", "train"), corpus.tensor("selfies", "train")
+    )
+    seen = [
+        _rows_seen_by_a_run(corpus, representation, 4, 2, seed=1)
+        for representation in ("smiles", "selfies")
+    ]
+    assert len(seen[0]) == 4 and all(len(batch) == 2 for batch in seen[0])
+    assert seen[0] == seen[1]
 
 
 def test_both_families_start_from_the_same_weights_for_a_seed():
