@@ -7,8 +7,8 @@
   "seed": 0,
   "versions": {
     "python": "3.12.13",
-    "rdkit": "2026.09.3",
-    "selfies": "2.1.1"
+    "rdkit": "2026.9.3",
+    "selfies": "2.2.0"
   },
   "selfies_semantic_constraints": {
     "H": 1,

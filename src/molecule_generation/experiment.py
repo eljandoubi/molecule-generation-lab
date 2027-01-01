@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import platform
+from collections.abc import Sequence
 from dataclasses import dataclass
+from importlib.metadata import version
 from pathlib import Path
 
 import numpy as np
@@ -60,6 +63,12 @@ PROPERTY_ROWS = 1_000
 def config_name(representation: str, family: str) -> str:
     """Short name of a configuration, used in file names and tables."""
     return f"{representation}-{'ar' if family == 'autoregressive' else 'diffusion'}"
+
+
+def library_versions(names: Sequence[str]) -> dict[str, str]:
+    """Python and the version of each installed distribution, as pip sees it."""
+    # Not the __version__ attribute: selfies 2.2.0 still carries 2.1.1 in its own.
+    return {"python": platform.python_version()} | {n: version(n) for n in names}
 
 
 CONFIGS = [(r, f) for r in REPRESENTATIONS for f in FAMILIES]

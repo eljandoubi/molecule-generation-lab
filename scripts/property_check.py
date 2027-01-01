@@ -3,7 +3,6 @@
 import json
 
 import pandas as pd
-import rdkit
 
 from molecule_generation import experiment as ex
 from molecule_generation.chem import crippen_logp, parse_molecule, qed_score
@@ -22,7 +21,7 @@ def main() -> None:
     result = {
         "rows": ex.PROPERTY_ROWS,
         "selection": "the first rows of the seeded order of the subset draw",
-        "rdkit": rdkit.__version__,
+        "versions": ex.library_versions(["rdkit"]),
         "logp": agreement(
             frame["logP"].to_numpy()[rows], [crippen_logp(m) for m in mols], TOLERANCE
         ),

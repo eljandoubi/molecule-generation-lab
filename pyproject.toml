@@ -15,7 +15,7 @@ dependencies = [
     # The validity and property numbers depend on these two: keep the series the
     # runs used, recorded in results/selfies_robustness.json.
     "rdkit>=2026.9,<2027",
-    "selfies>=2.1,<2.2",
+    "selfies>=2.2,<2.3",
     "torch",
     "matplotlib",
 ]

@@ -1,7 +1,10 @@
 {
   "rows": 1000,
   "selection": "the first rows of the seeded order of the subset draw",
-  "rdkit": "2026.09.3",
+  "versions": {
+    "python": "3.12.13",
+    "rdkit": "2026.9.3"
+  },
   "logp": {
     "rows": 1000,
     "mean_abs_difference": 1.3614109839465981e-15,

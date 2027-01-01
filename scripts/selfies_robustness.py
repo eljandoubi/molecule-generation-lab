@@ -1,9 +1,7 @@
 """E3, claim S1: what the parsers make of random token strings."""
 
 import json
-import platform
 
-import rdkit
 import selfies
 
 from molecule_generation import experiment as ex
@@ -18,11 +16,7 @@ def main() -> None:
         "strings": ex.ROBUSTNESS_STRINGS,
         "tokens_per_string": [low, high],
         "seed": ex.ROBUSTNESS_SEED,
-        "versions": {
-            "python": platform.python_version(),
-            "rdkit": rdkit.__version__,
-            "selfies": selfies.__version__,
-        },
+        "versions": ex.library_versions(["rdkit", "selfies"]),
         "selfies_semantic_constraints": selfies.get_semantic_constraints(),
     }
     for representation in ex.REPRESENTATIONS:

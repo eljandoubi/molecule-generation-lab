@@ -116,7 +116,7 @@ The gaps are larger than in the source, with or without the padding. Sahoo et al
 | SELFIES samples, autoregressive | 30,000 | 29,998 | 0 | 2 | 0 | 99.99 |
 | SELFIES samples, diffusion | 30,000 | 29,967 | 0 | 33 | 0 | 99.89 |
 
-Measured with python 3.12.13, selfies 2.1.1, rdkit 2026.09.3.
+Measured with python 3.12.13, selfies 2.2.0, rdkit 2026.9.3.
 
 [table-robustness-end]: # (end)
 

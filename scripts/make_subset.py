@@ -2,13 +2,9 @@
 
 import json
 import os
-import platform
 import time
 
 import numpy as np
-import rdkit
-import selfies
-import torch
 
 from molecule_generation.data import (
     build_vocabulary,
@@ -17,7 +13,13 @@ from molecule_generation.data import (
     subset_order,
     write_subset,
 )
-from molecule_generation.experiment import CAP, ROOT, SUBSET_SEED, SUBSET_SIZES
+from molecule_generation.experiment import (
+    CAP,
+    ROOT,
+    SUBSET_SEED,
+    SUBSET_SIZES,
+    library_versions,
+)
 from molecule_generation.tokenizers import tokenize
 
 
@@ -69,13 +71,7 @@ def main() -> None:
         },
         "seconds": round(time.time() - started),
         "loadavg": os.getloadavg(),
-        "versions": {
-            "python": platform.python_version(),
-            "numpy": np.__version__,
-            "rdkit": rdkit.__version__,
-            "selfies": selfies.__version__,
-            "torch": torch.__version__,
-        },
+        "versions": library_versions(["numpy", "rdkit", "selfies", "torch"]),
     }
     out = ROOT / "results" / "data_subset.json"
     out.parent.mkdir(exist_ok=True)
