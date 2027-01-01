@@ -314,6 +314,8 @@ Entries 1 to 5 were written while the twelve models were training. Before them, 
 
 Python 3.11 or later; the CPU build of torch is enough. The data file and the checkpoints are not in the repository (`data/` and `*.pt` are ignored). Everything runs on a laptop CPU with 4 threads; the cost table above lists the measured seconds per training run and per 10,000 samples.
 
+The S1 count and the properties were measured with the selfies and RDKit versions printed under the S1 table, and `pyproject.toml` asks for those two series: the SELFIES grammar and the RDKit property code decide those numbers. The other libraries carry no bound.
+
 ```
 pip install -e ".[dev]"
 python scripts/fetch_data.py          # downloads the file and checks its hash

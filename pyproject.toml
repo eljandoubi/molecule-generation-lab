@@ -12,11 +12,12 @@ dependencies = [
     "numpy",
     "scipy",
     "pandas",
-    "rdkit",
-    "selfies",
+    # The validity and property numbers depend on these two: keep the series the
+    # runs used, recorded in results/selfies_robustness.json.
+    "rdkit>=2026.9,<2027",
+    "selfies>=2.1,<2.2",
     "torch",
     "matplotlib",
-    "pyyaml",
 ]
 
 [project.optional-dependencies]
