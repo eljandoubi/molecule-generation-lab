@@ -1,0 +1,81 @@
+{
+  "configuration": "selfies-diffusion",
+  "seed": 1,
+  "samples": 2000,
+  "diffusion_steps": 32,
+  "rows": {
+    "1.0": {
+      "metrics": {
+        "samples": 2000,
+        "valid": 1999,
+        "distinct": 1943,
+        "distinct_new": 1943,
+        "validity": 0.9995,
+        "uniqueness": 0.9719859929964982,
+        "novelty": 1.0,
+        "valid_distinct_new": 0.9715,
+        "internal_diversity": 0.9221945069157396,
+        "w1_logp": 0.7737068853606808,
+        "w1_qed": 0.335133399214872,
+        "scaffold_novelty": 0.9668094218415417
+      },
+      "seconds": null
+    },
+    "0.7": {
+      "metrics": {
+        "samples": 2000,
+        "valid": 2000,
+        "distinct": 1968,
+        "distinct_new": 1968,
+        "validity": 1.0,
+        "uniqueness": 0.984,
+        "novelty": 1.0,
+        "valid_distinct_new": 0.984,
+        "internal_diversity": 0.8995070715397344,
+        "w1_logp": 1.0522702670000013,
+        "w1_qed": 0.3005213592499565,
+        "scaffold_novelty": 0.96
+      },
+      "seconds": 21.168381541996496
+    },
+    "0.85": {
+      "metrics": {
+        "samples": 2000,
+        "valid": 2000,
+        "distinct": 1961,
+        "distinct_new": 1961,
+        "validity": 1.0,
+        "uniqueness": 0.9805,
+        "novelty": 1.0,
+        "valid_distinct_new": 0.9805,
+        "internal_diversity": 0.9112318248925575,
+        "w1_logp": 0.38625624200000047,
+        "w1_qed": 0.31395265367949016,
+        "scaffold_novelty": 0.9657676348547718
+      },
+      "seconds": 17.451741458993638
+    },
+    "1.15": {
+      "metrics": {
+        "samples": 2000,
+        "valid": 1998,
+        "distinct": 1920,
+        "distinct_new": 1920,
+        "validity": 0.999,
+        "uniqueness": 0.960960960960961,
+        "novelty": 1.0,
+        "valid_distinct_new": 0.96,
+        "internal_diversity": 0.9295195392669359,
+        "w1_logp": 1.3234989097417422,
+        "w1_qed": 0.35676734906273155,
+        "scaffold_novelty": 0.9678456591639871
+      },
+      "seconds": 24.57087345799664
+    }
+  },
+  "loadavg_end": [
+    9.27001953125,
+    9.1318359375,
+    11.03271484375
+  ]
+}

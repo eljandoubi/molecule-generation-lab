@@ -1,0 +1,81 @@
+{
+  "configuration": "smiles-diffusion",
+  "seed": 1,
+  "samples": 2000,
+  "diffusion_steps": 32,
+  "rows": {
+    "1.0": {
+      "metrics": {
+        "samples": 2000,
+        "valid": 8,
+        "distinct": 8,
+        "distinct_new": 8,
+        "validity": 0.004,
+        "uniqueness": 1.0,
+        "novelty": 1.0,
+        "valid_distinct_new": 0.004,
+        "internal_diversity": 0.8110279538523504,
+        "w1_logp": 0.7615455320000007,
+        "w1_qed": 0.1277073538499217,
+        "scaffold_novelty": 1.0
+      },
+      "seconds": null
+    },
+    "0.7": {
+      "metrics": {
+        "samples": 2000,
+        "valid": 17,
+        "distinct": 17,
+        "distinct_new": 17,
+        "validity": 0.0085,
+        "uniqueness": 1.0,
+        "novelty": 1.0,
+        "valid_distinct_new": 0.0085,
+        "internal_diversity": 0.8299398857583999,
+        "w1_logp": 0.9799696931764714,
+        "w1_qed": 0.09720903671971146,
+        "scaffold_novelty": 0.8823529411764706
+      },
+      "seconds": 16.661168249993352
+    },
+    "0.85": {
+      "metrics": {
+        "samples": 2000,
+        "valid": 13,
+        "distinct": 13,
+        "distinct_new": 13,
+        "validity": 0.0065,
+        "uniqueness": 1.0,
+        "novelty": 1.0,
+        "valid_distinct_new": 0.0065,
+        "internal_diversity": 0.8218819835210228,
+        "w1_logp": 0.38654218861538503,
+        "w1_qed": 0.1538144583230915,
+        "scaffold_novelty": 0.9166666666666666
+      },
+      "seconds": 17.203719500015723
+    },
+    "1.15": {
+      "metrics": {
+        "samples": 2000,
+        "valid": 9,
+        "distinct": 7,
+        "distinct_new": 7,
+        "validity": 0.0045,
+        "uniqueness": 0.7777777777777778,
+        "novelty": 1.0,
+        "valid_distinct_new": 0.0035,
+        "internal_diversity": 0.8261276651005348,
+        "w1_logp": 1.7586024546666672,
+        "w1_qed": 0.25989102999445063,
+        "scaffold_novelty": 1.0
+      },
+      "seconds": 20.398716291994788
+    }
+  },
+  "loadavg_end": [
+    8.38525390625,
+    9.15380859375,
+    11.248046875
+  ]
+}

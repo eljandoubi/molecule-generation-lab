@@ -1,0 +1,81 @@
+{
+  "configuration": "smiles-ar",
+  "seed": 2,
+  "samples": 2000,
+  "diffusion_steps": null,
+  "rows": {
+    "1.0": {
+      "metrics": {
+        "samples": 2000,
+        "valid": 1089,
+        "distinct": 1089,
+        "distinct_new": 1089,
+        "validity": 0.5445,
+        "uniqueness": 1.0,
+        "novelty": 1.0,
+        "valid_distinct_new": 0.5445,
+        "internal_diversity": 0.86690496506135,
+        "w1_logp": 0.12695691781818186,
+        "w1_qed": 0.014794389445543898,
+        "scaffold_novelty": 0.8043704474505723
+      },
+      "seconds": null
+    },
+    "0.7": {
+      "metrics": {
+        "samples": 2000,
+        "valid": 1654,
+        "distinct": 1652,
+        "distinct_new": 1652,
+        "validity": 0.827,
+        "uniqueness": 0.9987908101571947,
+        "novelty": 1.0,
+        "valid_distinct_new": 0.826,
+        "internal_diversity": 0.8330126052183251,
+        "w1_logp": 0.20592787156469167,
+        "w1_qed": 0.05329858351875247,
+        "scaffold_novelty": 0.7230514096185738
+      },
+      "seconds": 2.382019082986517
+    },
+    "0.85": {
+      "metrics": {
+        "samples": 2000,
+        "valid": 1420,
+        "distinct": 1419,
+        "distinct_new": 1419,
+        "validity": 0.71,
+        "uniqueness": 0.9992957746478873,
+        "novelty": 1.0,
+        "valid_distinct_new": 0.7095,
+        "internal_diversity": 0.8494545965950157,
+        "w1_logp": 0.0904475689014085,
+        "w1_qed": 0.036375711108132765,
+        "scaffold_novelty": 0.7519181585677749
+      },
+      "seconds": 3.2588802079844754
+    },
+    "1.15": {
+      "metrics": {
+        "samples": 2000,
+        "valid": 760,
+        "distinct": 760,
+        "distinct_new": 760,
+        "validity": 0.38,
+        "uniqueness": 1.0,
+        "novelty": 1.0,
+        "valid_distinct_new": 0.38,
+        "internal_diversity": 0.8814281269480447,
+        "w1_logp": 0.29308943347368427,
+        "w1_qed": 0.016278063898428792,
+        "scaffold_novelty": 0.812220566318927
+      },
+      "seconds": 3.3029162919847295
+    }
+  },
+  "loadavg_end": [
+    9.8935546875,
+    9.25927734375,
+    11.04345703125
+  ]
+}

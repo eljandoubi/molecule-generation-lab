@@ -1,0 +1,81 @@
+{
+  "configuration": "smiles-ar",
+  "seed": 0,
+  "samples": 2000,
+  "diffusion_steps": null,
+  "rows": {
+    "1.0": {
+      "metrics": {
+        "samples": 2000,
+        "valid": 1093,
+        "distinct": 1093,
+        "distinct_new": 1093,
+        "validity": 0.5465,
+        "uniqueness": 1.0,
+        "novelty": 1.0,
+        "valid_distinct_new": 0.5465,
+        "internal_diversity": 0.8688764247242359,
+        "w1_logp": 0.13776592827447404,
+        "w1_qed": 0.0036058303406770876,
+        "scaffold_novelty": 0.7707423580786026
+      },
+      "seconds": null
+    },
+    "0.7": {
+      "metrics": {
+        "samples": 2000,
+        "valid": 1622,
+        "distinct": 1621,
+        "distinct_new": 1621,
+        "validity": 0.811,
+        "uniqueness": 0.9993834771886559,
+        "novelty": 1.0,
+        "valid_distinct_new": 0.8105,
+        "internal_diversity": 0.8353075795292828,
+        "w1_logp": 0.35539305121578324,
+        "w1_qed": 0.04900282638908245,
+        "scaffold_novelty": 0.6850984067478912
+      },
+      "seconds": 1.7299247499904595
+    },
+    "0.85": {
+      "metrics": {
+        "samples": 2000,
+        "valid": 1429,
+        "distinct": 1429,
+        "distinct_new": 1428,
+        "validity": 0.7145,
+        "uniqueness": 1.0,
+        "novelty": 0.9993002099370188,
+        "valid_distinct_new": 0.714,
+        "internal_diversity": 0.8541520670791188,
+        "w1_logp": 0.2159169011784467,
+        "w1_qed": 0.025413876842237962,
+        "scaffold_novelty": 0.7123034227567068
+      },
+      "seconds": 1.8840105829876848
+    },
+    "1.15": {
+      "metrics": {
+        "samples": 2000,
+        "valid": 798,
+        "distinct": 798,
+        "distinct_new": 798,
+        "validity": 0.399,
+        "uniqueness": 1.0,
+        "novelty": 1.0,
+        "valid_distinct_new": 0.399,
+        "internal_diversity": 0.8802950647462996,
+        "w1_logp": 0.30676847074686725,
+        "w1_qed": 0.03273266962841948,
+        "scaffold_novelty": 0.8191176470588235
+      },
+      "seconds": 1.7192251250089612
+    }
+  },
+  "loadavg_end": [
+    7.32080078125,
+    8.93603515625,
+    11.68115234375
+  ]
+}
