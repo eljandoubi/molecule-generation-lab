@@ -47,7 +47,7 @@ Unique % is the share of distinct molecules among the valid samples, and 'of N' 
 
 ![Share of valid, unique, novel and valid-distinct-new samples](results/figures/e1_samples.png)
 
-Paired differences between two configurations of the same seed, in percentage points for the first three columns, with a 95% bootstrap interval over the three seeds:
+Paired differences between two configurations of the same seed, in percentage points for the first three columns, with a 95% bootstrap interval over the three seeds. With three seeds that interval is the range of the three differences, so each cell is their mean and their smallest and largest value:
 
 [table-paired]: # (begin)
 
@@ -115,6 +115,8 @@ The gaps are larger than in the source, with or without the padding. Sahoo et al
 | SMILES samples, diffusion | 30,000 | 197 | 0 | 14 | 29,789 | 0.66 |
 | SELFIES samples, autoregressive | 30,000 | 29,998 | 0 | 2 | 0 | 99.99 |
 | SELFIES samples, diffusion | 30,000 | 29,967 | 0 | 33 | 0 | 99.89 |
+
+Measured with python 3.12.13, selfies 2.1.1, rdkit 2026.09.3.
 
 [table-robustness-end]: # (end)
 
@@ -298,7 +300,7 @@ Entries 1 to 5 were written while the twelve models were training. Before them, 
 1. Per-token values of the diffusion bound were not defined above. The bound of a molecule is divided by the number of its tokens plus the end token, the same count as for the autoregressive NLL of that molecule. The gap per token is the sum over the test molecules of (bound minus exact NLL) divided by the sum of those counts. Its interval resamples molecules, after the three seeds of each family are averaged per molecule; the gap of each seed is listed next to it.
 2. Sampling and likelihood evaluation run in chunks of 250 sequences, drawn in order from one seeded generator. A chunk of 1,000 took a diffusion process to 1.3 GB of memory. Because the chunks consume the generator in order, the first 2,000 samples of a 10,000-sample run are the same strings as a 2,000-sample run. The tau = 1 row of the temperature sweep and the 32-step row of E2 use this: they are checked against E1 instead of being drawn again. The pilot was run twice, with chunks of 1,000 and then 250, and chose 3e-3 for both families each time.
 3. During training the validation NLL of the first 500 validation molecules is recorded every 200 steps. It is a log; no choice depends on it.
-4. With three seeds, a percentile bootstrap of a mean of three paired differences gives the range of the three values (the chance that a resample repeats the smallest value three times is 1/27, above 2.5 percent). The per-seed differences are listed with every such interval.
+4. With three seeds, a percentile bootstrap of a mean of three paired differences gives the range of the three values (the chance that a resample repeats the smallest value three times is 1/27, above 2.5 percent). The paired table therefore prints the mean and that range, and the three values it comes from are the per-seed metrics of `results/e1/*.json`. The gap table, whose interval resamples test molecules instead, lists its per-seed gaps in a column.
 5. Two details the text above leaves open. The standard deviation over seeds divides by n - 1. Weight decay applies to weight matrices and embeddings but not to biases or normalization parameters.
 6. Added after the probes described above and the first E1 results had shown almost no valid sample from SMILES diffusion: the exploratory budget check of the results section, one seed and four times the steps. It was queued in one job with the temperature and E2 runs, before their numbers existed. It is not part of the protocol above, it cannot change a verdict, and it is reported apart.
 7. Added after every number above had been read: the split of the diffusion bound between the real and the padded positions, in the S2 section. It is a decomposition of the bound already reported, from the same models, molecules, seeds and draws, so it changes no verdict; it was added because the comparison with the source gaps is only fair on the positions the autoregressive model also predicts.
@@ -311,7 +313,7 @@ Entries 1 to 5 were written while the twelve models were training. Before them, 
 - Tuning. The learning rate comes from a 300-step pilot on SMILES with two values per family, and the SELFIES runs use the SMILES choice, so the best rate at 1,200 steps may differ. The number of sampling steps, 32, is not tuned, and E2 covers SELFIES diffusion only.
 - Likelihoods across representations. SMILES and SELFIES models assign probabilities to different strings, so their NLL values are not comparable with each other. Only the gap between the bound and the exact value inside one representation is read. The diffusion bound also covers the padding positions, which the autoregressive likelihood does not need to predict: 1.9 % of the bound for SMILES and 1.6 % for SELFIES, reported apart in the S2 section.
 - Few and filtered samples. SMILES diffusion has 197 valid samples in 30,000, so its uniqueness, IntDiv, W1 and scaffold values are not reliable. W1 is computed on the valid samples only, so a representation with lower validity is scored on a filtered sample.
-- Definitions. New means not in the 50,000 training molecules, so a molecule from the rest of the ZINC250k file counts as new. Properties are recomputed with the installed RDKit because the qed column of the file does not match it (see the table above). Scaffold novelty is the share of distinct generated scaffolds that no training molecule has; it is not the Scaf metric of MOSES, and it counts molecules with one ring where the MOSES code (`compute_scaffold`) asks for at least two.
+- Definitions. New means not in the 50,000 training molecules, so a molecule from the rest of the ZINC250k file counts as new. Properties are recomputed with the installed RDKit because the qed column of the file does not match it (see the table above). Scaffold novelty is the share of distinct generated scaffolds that no training molecule has; it is not the Scaf metric of MOSES, and it counts molecules with one ring where the MOSES code (`compute_scaffold`) asks for at least two. Internal diversity is computed on distinct valid molecules, so a molecule drawn many times does not lower it, while the MOSES code takes all valid samples.
 - S1 and S3. The 35 empty SELFIES samples count as failures of S1, as the protocol says, and the files do not tell a sample with no token from tokens without an atom. The temperature hypothesis is a hypothesis of this repository; the parts of the MOSES paper read here do not state it.
 - Sources. Austin et al. was read as far as its abstract, and the references cited for the data and the method were not read. The argument that the plain uniform estimator has infinite variance under the linear schedule is written in the protocol above and is this repository's own, not a statement of Sahoo et al.
 - Timings are rough: the machine was shared, and the load averages are in the table.

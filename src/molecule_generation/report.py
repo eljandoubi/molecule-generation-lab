@@ -350,7 +350,11 @@ def table_robustness(results: dict) -> str:
                 + [f"{share:.2f}"]
             )
     headers = ["Set", "Strings", "Valid", "Decoder error", "Empty", "RDKit failure"]
-    return table([*headers, "Valid %"], rows)
+    versions = robust["versions"]
+    caption = "Measured with " + ", ".join(
+        f"{name} {versions[name]}" for name in ("python", "selfies", "rdkit")
+    )
+    return table([*headers, "Valid %"], rows) + "\n\n" + caption + "."
 
 
 def temperature_verdict(results: dict, name: str) -> list[bool]:
